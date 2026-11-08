@@ -37,13 +37,13 @@ export function ModalTeclado({ titulo, subtitulo, valorInicial, modo, onAceptar,
   }, [aceptar, onCerrar]);
 
   return (
-    <div className="fixed inset-0 z-[55] grid place-items-center bg-slate-950/60 p-6" onClick={onCerrar}>
+    <div className="fixed inset-0 z-[55] grid place-items-center bg-slate-950/60 p-3 md:p-6" onClick={onCerrar}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900"
+        className="flex max-h-[90dvh] w-full max-w-sm flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:p-6 dark:bg-slate-900"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

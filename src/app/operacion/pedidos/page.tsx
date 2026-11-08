@@ -132,7 +132,7 @@ export default function PedidosPage() {
 
   return (
     <>
-      <header className="border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+      <header className="border-b border-slate-200 bg-white px-4 py-3 md:px-6 md:py-4 dark:border-slate-800 dark:bg-slate-900">
         <h1 className="text-2xl font-semibold">Pedido a proveedor</h1>
         <p className="text-slate-500">
           {pedirHoy > 0
@@ -141,8 +141,9 @@ export default function PedidosPage() {
         </p>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <aside className="w-64 shrink-0 space-y-2 overflow-y-auto border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      {/* Celular: proveedores en una fila deslizable arriba; tablet: columna a la izquierda. */}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <aside className="flex shrink-0 gap-2 overflow-x-auto border-b border-slate-200 bg-white p-3 md:block md:w-64 md:space-y-2 md:overflow-y-auto md:border-b-0 md:border-r md:p-4 dark:border-slate-800 dark:bg-slate-900">
           {proveedores.map((p) => {
             const activo = String(p.id) === proveedorId;
             const capturadas = Object.values(porProveedor[String(p.id)] ?? {}).filter((n) => n > 0).length;
@@ -157,7 +158,7 @@ export default function PedidosPage() {
                   setBusqueda("");
                   setErrorEnvio(null);
                 }}
-                className={`pressable w-full rounded-2xl p-4 text-left ring-2 ${
+                className={`pressable w-56 shrink-0 rounded-2xl p-3 text-left ring-2 md:w-full md:p-4 ${
                   activo
                     ? "bg-emerald-50 ring-emerald-600 dark:bg-emerald-950"
                     : pideHoy
@@ -197,8 +198,8 @@ export default function PedidosPage() {
 
         <main className="flex min-w-0 flex-1 flex-col">
           {proveedor && (
-            <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 px-6 py-3 dark:border-slate-800">
-              <label className="relative min-w-56 flex-1">
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-3 md:gap-3 md:px-6 dark:border-slate-800">
+              <label className="relative min-w-0 flex-1 basis-full sm:min-w-56 sm:basis-auto">
                 <span className="sr-only">Buscar producto</span>
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" aria-hidden />
                 <input
@@ -231,9 +232,9 @@ export default function PedidosPage() {
             </p>
           )}
 
-          <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain px-6 dark:divide-slate-800">
+          <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain px-4 md:px-6 dark:divide-slate-800">
             {visibles.map((p) => (
-              <li key={p.id} className="flex items-center gap-4 py-3">
+              <li key={p.id} className="flex items-center gap-3 py-3 md:gap-4">
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-lg font-medium">{p.nombre}</p>
                   <p className="text-sm text-slate-500">
@@ -251,7 +252,7 @@ export default function PedidosPage() {
             )}
           </ul>
 
-          <footer className="flex items-center gap-4 border-t border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+          <footer className="flex items-center gap-3 border-t border-slate-200 bg-white px-4 py-3 md:gap-4 md:px-6 md:py-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex-1">
               <p className="text-lg font-semibold">
                 {partidas.length} producto{partidas.length === 1 ? "" : "s"} · {piezas} pieza{piezas === 1 ? "" : "s"}
@@ -267,7 +268,7 @@ export default function PedidosPage() {
               type="button"
               disabled={!proveedor || partidas.length === 0 || enviando}
               onClick={enviar}
-              className="pressable flex h-16 items-center gap-3 rounded-2xl bg-emerald-600 px-8 text-xl font-semibold text-white disabled:opacity-40"
+              className="pressable flex h-14 shrink-0 items-center gap-2 rounded-2xl bg-emerald-600 px-5 text-lg font-semibold text-white disabled:opacity-40 md:h-16 md:gap-3 md:px-8 md:text-xl"
             >
               {enviando ? <Loader2 className="size-6 animate-spin" aria-hidden /> : <Send className="size-6" aria-hidden />}
               {enviando ? "Enviando…" : "Enviar pedido"}

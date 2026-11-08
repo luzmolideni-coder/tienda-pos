@@ -59,7 +59,7 @@ export function TecladoMonto({ onTecla, deshabilitado, decimales = true }: Tecla
             disabled={deshabilitado}
             aria-label={tecla === "borrar" ? "Borrar" : tecla === "." ? "Punto decimal" : undefined}
             onClick={() => onTecla(tecla)}
-            className={`pressable grid h-16 place-items-center rounded-2xl text-2xl font-semibold disabled:opacity-40 ${
+            className={`pressable grid h-14 place-items-center rounded-2xl text-2xl font-semibold disabled:opacity-40 md:h-16 ${
               tecla === "borrar"
                 ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200"
                 : "bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700"

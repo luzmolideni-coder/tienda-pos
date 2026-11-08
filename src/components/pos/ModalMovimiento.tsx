@@ -74,13 +74,13 @@ export function ModalMovimiento({ inicial, onCerrar, onRegistrar }: ModalMovimie
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-6" onClick={() => !guardando && onCerrar()}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-3 md:p-6" onClick={() => !guardando && onCerrar()}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-movimiento"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-3xl flex-col gap-5 overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl dark:bg-slate-900"
+        className="flex max-h-[90dvh] w-full max-w-3xl flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:gap-5 md:p-8 dark:bg-slate-900"
       >
         <div className="flex items-center justify-between">
           <h2 id="titulo-movimiento" className="text-2xl font-semibold">
@@ -116,7 +116,7 @@ export function ModalMovimiento({ inicial, onCerrar, onRegistrar }: ModalMovimie
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
           <div className="flex flex-col gap-4">
             <div className="rounded-2xl bg-slate-50 p-5 dark:bg-slate-800">
               <p className="text-slate-500">Monto</p>

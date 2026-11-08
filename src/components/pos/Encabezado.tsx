@@ -27,8 +27,9 @@ export function Encabezado({
   onCorte,
 }: EncabezadoProps) {
   return (
-    <header className="flex items-center gap-4 border-b border-slate-200 bg-white px-6 py-3 dark:border-slate-800 dark:bg-slate-900">
-      <label className="relative min-w-56 max-w-2xl flex-1">
+    // Celular: Caja, Corte y hora arriba; el buscador a lo ancho en una segunda fila.
+    <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-3 md:flex-nowrap md:gap-4 md:px-6 dark:border-slate-800 dark:bg-slate-900">
+      <label className="relative order-last w-full md:order-none md:w-auto md:min-w-56 md:max-w-2xl md:flex-1">
         <span className="sr-only">Buscar producto por nombre o código</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" aria-hidden />
         <input

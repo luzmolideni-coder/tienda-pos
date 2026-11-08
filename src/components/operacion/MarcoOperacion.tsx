@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { NavInferior } from "@/components/nav/NavInferior";
 import { NavLateral } from "@/components/nav/NavLateral";
 import { useRequiereSesion } from "@/components/session/SessionProvider";
 
@@ -19,7 +20,9 @@ export function MarcoOperacion({ children }: { children: React.ReactNode }) {
   return (
     <div className="safe-area flex h-dvh">
       <NavLateral />
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      {/* En celular se deja libre el alto de la barra inferior. */}
+      <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">{children}</div>
+      <NavInferior />
     </div>
   );
 }

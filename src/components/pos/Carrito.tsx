@@ -11,15 +11,20 @@ interface CarritoProps {
   onCambiarCantidad: (productoId: Producto["id"], delta: number) => void;
   onVaciar: () => void;
   onCobrar: () => void;
+  /** Clases del contenedor: por omisión, el panel lateral de tablet (oculto en celular). */
+  className?: string;
 }
+
+const PANEL_LATERAL =
+  "hidden w-[26rem] shrink-0 flex-col border-l border-slate-200 bg-white md:flex dark:border-slate-800 dark:bg-slate-900";
 
 const botonCantidad =
   "pressable grid size-12 place-items-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200";
 
-export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onCobrar }: CarritoProps) {
+export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onCobrar, className = PANEL_LATERAL }: CarritoProps) {
   return (
-    <aside className="flex w-[26rem] shrink-0 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-3 dark:border-slate-800">
+    <aside className={className}>
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 md:px-6 dark:border-slate-800">
         <h2 className="text-lg font-semibold">
           Venta actual{piezas > 0 && <span className="ml-2 text-slate-500">({piezas})</span>}
         </h2>
@@ -42,7 +47,7 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onC
       ) : (
         <ul className="flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-800">
           {items.map(({ producto, cantidad }) => (
-            <li key={producto.id} className="flex items-center gap-3 px-6 py-3">
+            <li key={producto.id} className="flex items-center gap-2 px-4 py-3 md:gap-3 md:px-6">
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 font-medium leading-snug">{producto.nombre}</p>
                 <p className="text-sm tabular-nums text-slate-500">{formatMXN(producto.precio_venta)} c/u</p>
@@ -66,7 +71,7 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onC
                   <Plus className="size-5" aria-hidden />
                 </button>
               </div>
-              <p className="w-24 text-right font-semibold tabular-nums">
+              <p className="w-20 text-right font-semibold tabular-nums md:w-24">
                 {formatMXN(redondear(producto.precio_venta * cantidad))}
               </p>
             </li>
@@ -74,7 +79,7 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onC
         </ul>
       )}
 
-      <div className="space-y-4 border-t border-slate-200 p-6 dark:border-slate-800">
+      <div className="space-y-4 border-t border-slate-200 p-4 md:p-6 dark:border-slate-800">
         <div className="flex items-baseline justify-between">
           <span className="text-lg text-slate-500">Total</span>
           <span className="text-4xl font-bold tabular-nums">{formatMXN(total)}</span>

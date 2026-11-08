@@ -1,21 +1,16 @@
 "use client";
 
-import { ClipboardList, Landmark, LogOut, PackageCheck, ScanBarcode, ShoppingCart, Store } from "lucide-react";
+import { LogOut, Store } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { esActiva, seccionesPara } from "@/components/nav/secciones";
 import { useSession } from "@/components/session/SessionProvider";
-import { esAdmin } from "@/lib/roles";
 
-const SECCIONES = [
-  { href: "/", etiqueta: "Vender", Icono: ShoppingCart, soloAdmin: false },
-  { href: "/operacion/pedidos", etiqueta: "Pedidos", Icono: ClipboardList, soloAdmin: false },
-  { href: "/operacion/compras", etiqueta: "Compras", Icono: PackageCheck, soloAdmin: false },
-  { href: "/operacion/inventario", etiqueta: "Inventario", Icono: ScanBarcode, soloAdmin: false },
-  { href: "/direccion", etiqueta: "Dirección", Icono: Landmark, soloAdmin: true },
-];
-
-/** Riel de navegación a la izquierda: ocupa poco ancho y deja botones grandes para el dedo. */
+/**
+ * Riel de navegación a la izquierda (tablet y escritorio, ≥ md). En celular lo reemplaza
+ * NavInferior, la barra fija de abajo.
+ */
 export function NavLateral() {
   const ruta = usePathname();
   const router = useRouter();
@@ -29,13 +24,13 @@ export function NavLateral() {
   return (
     <nav
       aria-label="Secciones"
-      className="flex w-24 shrink-0 flex-col items-center gap-2 border-r border-slate-200 bg-white py-3 dark:border-slate-800 dark:bg-slate-900"
+      className="hidden w-24 shrink-0 flex-col items-center gap-2 border-r border-slate-200 bg-white py-3 md:flex dark:border-slate-800 dark:bg-slate-900"
     >
       <span className="mb-2 grid size-12 place-items-center rounded-2xl bg-emerald-600 text-white">
         <Store className="size-7" aria-hidden />
       </span>
-      {SECCIONES.filter((s) => !s.soloAdmin || (usuario && esAdmin(usuario.rol))).map(({ href, etiqueta, Icono, soloAdmin }) => {
-        const activa = href === "/" ? ruta === "/" : ruta.startsWith(href);
+      {seccionesPara(usuario?.rol).map(({ href, etiqueta, Icono, soloAdmin }) => {
+        const activa = esActiva(href, ruta);
         return (
           <Fragment key={href}>
             {soloAdmin && <hr className="my-1 w-14 border-slate-200 dark:border-slate-700" />}

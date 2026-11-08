@@ -43,19 +43,19 @@ export function ModalAperturaTurno({ nombreUsuario, fondoSugerido, onAbrir, onCa
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-6">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-3 md:p-6">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-turno"
-        className="flex w-full max-w-lg flex-col gap-6 rounded-3xl bg-white p-8 shadow-2xl dark:bg-slate-900"
+        className="flex max-h-[90dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:gap-6 md:p-8 dark:bg-slate-900"
       >
         <div className="flex items-center gap-4">
           <span className="grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
             <Wallet className="size-8" aria-hidden />
           </span>
           <div>
-            <h2 id="titulo-turno" className="text-2xl font-semibold">
+            <h2 id="titulo-turno" className="text-xl font-semibold md:text-2xl">
               Apertura de turno
             </h2>
             <p className="text-slate-500">Hola, {nombreUsuario}. No hay un turno abierto.</p>
@@ -75,7 +75,7 @@ export function ModalAperturaTurno({ nombreUsuario, fondoSugerido, onAbrir, onCa
               onChange={(e) => setTexto(e.target.value.replace(/[^\d.,]/g, ""))}
               onKeyDown={(e) => e.key === "Enter" && abrir()}
               disabled={guardando}
-              className="h-20 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-12 pr-5 text-4xl font-bold tabular-nums outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800"
+              className="h-16 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-12 pr-5 text-3xl font-bold tabular-nums outline-none md:h-20 md:text-4xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
         </label>
@@ -104,7 +104,7 @@ export function ModalAperturaTurno({ nombreUsuario, fondoSugerido, onAbrir, onCa
           type="button"
           disabled={!fondoValido || guardando}
           onClick={abrir}
-          className="pressable flex h-16 items-center justify-center gap-3 rounded-2xl bg-emerald-600 text-2xl font-semibold text-white disabled:opacity-40"
+          className="pressable flex h-16 shrink-0 items-center justify-center gap-3 rounded-2xl bg-emerald-600 text-xl font-semibold text-white disabled:opacity-40 md:text-2xl"
         >
           {guardando && <Loader2 className="size-7 animate-spin" aria-hidden />}
           {guardando ? "Abriendo…" : `Abrir turno con ${fondoValido ? formatMXN(fondo) : "—"}`}

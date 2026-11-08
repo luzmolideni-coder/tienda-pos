@@ -181,14 +181,21 @@ export default function InventarioFisicoPage() {
 
   return (
     <>
-      <header className="border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-2xl font-semibold">Inventario físico</h1>
+      <header className="border-b border-slate-200 bg-white px-4 py-3 md:px-6 md:py-4 dark:border-slate-800 dark:bg-slate-900">
+        <h1 className="flex items-center justify-between gap-3 text-xl font-semibold md:text-2xl">
+          Inventario físico
+          {contados.length > 0 && (
+            <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800 md:hidden dark:bg-emerald-900 dark:text-emerald-100">
+              {contados.length} contado{contados.length === 1 ? "" : "s"}
+            </span>
+          )}
+        </h1>
         <p className="text-slate-500">Busca o escanea un producto, cuenta las piezas en anaquel y captura el total.</p>
       </header>
 
       <div className="flex min-h-0 flex-1">
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-3 border-b border-slate-200 px-6 py-3 dark:border-slate-800">
+          <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 md:gap-3 md:px-6 dark:border-slate-800">
             <label className="relative flex-1">
               <span className="sr-only">Buscar producto por nombre o código</span>
               <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" aria-hidden />
@@ -240,7 +247,7 @@ export default function InventarioFisicoPage() {
             </button>
           </div>
 
-          <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain px-6 dark:divide-slate-800">
+          <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain px-2 md:px-6 dark:divide-slate-800">
             {visibles.map((p) => {
               const contado = contadoDe.get(String(p.id));
               const activo = seleccionado?.id === p.id;
@@ -286,7 +293,26 @@ export default function InventarioFisicoPage() {
           </ul>
         </main>
 
-        <aside className="flex w-[26rem] shrink-0 flex-col gap-4 overflow-y-auto border-l border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        {/* Celular: sin producto elegido el panel se oculta; al elegir uno sube como hoja inferior. */}
+        {seleccionado && (
+          <div
+            className="fixed inset-0 z-[44] bg-slate-950/40 md:hidden"
+            aria-hidden
+            onClick={() => {
+              if (guardando) return;
+              setSeleccionado(null);
+              setTexto("");
+              setError(null);
+            }}
+          />
+        )}
+        <aside
+          className={`flex-col gap-4 overflow-y-auto overscroll-contain bg-white p-5 md:flex md:w-[26rem] md:shrink-0 md:border-l md:border-slate-200 md:p-6 dark:bg-slate-900 md:dark:border-slate-800 ${
+            seleccionado
+              ? "fixed inset-x-0 bottom-0 z-[45] flex max-h-[90dvh] rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl md:static md:max-h-none md:rounded-none md:pb-6 md:shadow-none"
+              : "hidden"
+          }`}
+        >
           {seleccionado ? (
             <>
               <div>

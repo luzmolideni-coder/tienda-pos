@@ -10,7 +10,9 @@ import { GridProductos } from "@/components/pos/GridProductos";
 import { ModalAperturaTurno } from "@/components/pos/ModalAperturaTurno";
 import { ModalCobro } from "@/components/pos/ModalCobro";
 import { ModalMovimiento } from "@/components/pos/ModalMovimiento";
+import { NavInferior } from "@/components/nav/NavInferior";
 import { NavLateral } from "@/components/nav/NavLateral";
+import { BarraCarritoMovil, DrawerCarrito } from "@/components/pos/CarritoMovil";
 import { useRequiereSesion } from "@/components/session/SessionProvider";
 import { useCarrito } from "@/hooks/useCarrito";
 import { ETIQUETA_MOVIMIENTO } from "@/lib/corte";
@@ -42,6 +44,7 @@ export default function CobroPage() {
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [cobrando, setCobrando] = useState(false);
+  const [viendoPedido, setViendoPedido] = useState(false);
   const [registrandoMovimiento, setRegistrandoMovimiento] = useState(false);
   const [enCorte, setEnCorte] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -194,7 +197,8 @@ export default function CobroPage() {
   return (
     <div className="safe-area flex h-dvh">
       <NavLateral />
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* En celular: pb-16 deja libre la barra de navegación inferior. */}
+      <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
         <Encabezado
           turno={turno}
           busqueda={busqueda}
@@ -205,7 +209,8 @@ export default function CobroPage() {
         />
 
         <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-6">
+          {/* pb-24 en celular: espacio para la barra flotante del pedido. */}
+          <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-24 md:p-6">
             {cargando ? (
               <div className="grid h-full place-items-center">
                 <Loader2 className="size-10 animate-spin text-emerald-600" aria-label="Cargando productos" />
@@ -263,6 +268,27 @@ export default function CobroPage() {
         </div>
       </div>
 
+      <BarraCarritoMovil total={carrito.total} piezas={carrito.piezas} onVer={() => setViendoPedido(true)} />
+      <NavInferior />
+
+      {viendoPedido && (
+        <DrawerCarrito
+          items={carrito.items}
+          total={carrito.total}
+          piezas={carrito.piezas}
+          onCambiarCantidad={carrito.cambiarCantidad}
+          onVaciar={() => {
+            carrito.vaciar();
+            setViendoPedido(false);
+          }}
+          onCobrar={() => {
+            setViendoPedido(false);
+            setCobrando(true);
+          }}
+          onCerrar={() => setViendoPedido(false)}
+        />
+      )}
+
       {estadoTurno === "sin-turno" && (
         <ModalAperturaTurno
           nombreUsuario={usuario.nombre}
@@ -319,7 +345,7 @@ export default function CobroPage() {
       {alertaPrecio && (
         <div
           role="alert"
-          className="fixed bottom-8 left-1/2 z-50 flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-2xl bg-amber-500 px-6 py-4 text-lg font-medium text-amber-950 shadow-xl"
+          className="fixed bottom-44 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-amber-500 px-5 py-3 text-base font-medium text-amber-950 shadow-xl md:bottom-8 md:px-6 md:py-4 md:text-lg"
         >
           <AlertTriangle className="size-6 shrink-0" aria-hidden />
           {alertaPrecio}
@@ -329,7 +355,7 @@ export default function CobroPage() {
       {aviso && !alertaPrecio && (
         <div
           role="status"
-          className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-slate-900 px-6 py-4 text-lg font-medium text-white shadow-xl"
+          className="fixed bottom-44 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-slate-900 px-5 py-3 text-base font-medium text-white shadow-xl md:bottom-8 md:px-6 md:py-4 md:text-lg"
         >
           <CheckCircle2 className="size-6 text-emerald-400" aria-hidden />
           {aviso}

@@ -54,7 +54,7 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-6"
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-3 md:p-6"
       onClick={() => !guardando && onCerrar()}
     >
       <div
@@ -62,14 +62,14 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
         aria-modal="true"
         aria-labelledby="titulo-cobro"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-2xl flex-col gap-6 overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl dark:bg-slate-900"
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:gap-6 md:p-8 dark:bg-slate-900"
       >
         <div className="flex items-start justify-between">
           <div>
             <h2 id="titulo-cobro" className="text-lg text-slate-500">
               Total a cobrar
             </h2>
-            <p className="text-5xl font-bold tabular-nums">{formatMXN(total)}</p>
+            <p className="text-4xl font-bold tabular-nums md:text-5xl">{formatMXN(total)}</p>
           </div>
           <button
             type="button"
@@ -82,7 +82,7 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Forma de pago">
+        <div className="grid grid-cols-3 gap-2 md:gap-3" role="radiogroup" aria-label="Forma de pago">
           {METODOS.map(({ valor, etiqueta, Icono }) => (
             <button
               key={valor}
@@ -91,7 +91,7 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
               aria-checked={metodo === valor}
               disabled={guardando}
               onClick={() => setMetodo(valor)}
-              className={`pressable flex h-20 flex-col items-center justify-center gap-1 rounded-2xl text-lg font-medium ring-2 ${
+              className={`pressable flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-medium ring-2 sm:text-base md:h-20 md:text-lg ${
                 metodo === valor
                   ? "bg-emerald-50 text-emerald-700 ring-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
                   : "bg-slate-50 text-slate-600 ring-transparent dark:bg-slate-800 dark:text-slate-300"
@@ -105,14 +105,14 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
 
         {esEfectivo && (
           <div className="space-y-4">
-            <div className="grid grid-cols-6 gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {BILLETES.map((billete) => (
                 <button
                   key={billete}
                   type="button"
                   disabled={guardando}
                   onClick={() => setRecibido((r) => redondear(r + billete))}
-                  className="pressable h-16 rounded-2xl bg-emerald-100 text-xl font-semibold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100"
+                  className="pressable h-14 rounded-2xl bg-emerald-100 text-xl font-semibold text-emerald-900 md:h-16 dark:bg-emerald-900/50 dark:text-emerald-100"
                 >
                   ${billete}
                 </button>
@@ -137,15 +137,15 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 rounded-2xl bg-slate-50 p-5 dark:bg-slate-800">
+            <div className="grid grid-cols-2 gap-4 rounded-2xl bg-slate-50 p-4 md:p-5 dark:bg-slate-800">
               <div>
                 <p className="text-slate-500">Recibido</p>
-                <p className="text-3xl font-semibold tabular-nums">{formatMXN(recibido)}</p>
+                <p className="text-2xl font-semibold tabular-nums md:text-3xl">{formatMXN(recibido)}</p>
               </div>
               <div className="text-right">
                 <p className="text-slate-500">{cambio < 0 ? "Falta" : "Cambio"}</p>
                 <p
-                  className={`text-3xl font-bold tabular-nums ${
+                  className={`text-2xl font-bold tabular-nums md:text-3xl ${
                     cambio < 0 ? "text-red-600" : "text-emerald-700 dark:text-emerald-400"
                   }`}
                 >
@@ -166,7 +166,7 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
           type="button"
           disabled={!puedeConfirmar}
           onClick={confirmar}
-          className="pressable flex h-16 items-center justify-center gap-3 rounded-2xl bg-emerald-600 text-2xl font-semibold text-white disabled:opacity-40"
+          className="pressable flex h-16 shrink-0 items-center justify-center gap-3 rounded-2xl bg-emerald-600 text-xl font-semibold text-white disabled:opacity-40 md:text-2xl"
         >
           {guardando && <Loader2 className="size-7 animate-spin" aria-hidden />}
           {guardando ? "Guardando…" : "Confirmar venta"}

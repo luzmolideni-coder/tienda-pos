@@ -136,7 +136,7 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
 
   return (
     <div className="safe-area fixed inset-0 z-50 flex flex-col bg-slate-100 dark:bg-slate-950">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3 dark:border-slate-800 dark:bg-slate-900 print:hidden">
+      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:px-6 dark:border-slate-800 dark:bg-slate-900 print:hidden">
         <h2 className="text-xl font-semibold">{fase.tipo === "resumen" ? "Corte realizado" : "Corte de caja"}</h2>
         {fase.tipo !== "resumen" && (
           <button
@@ -151,7 +151,7 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
         )}
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6">
         {fase.tipo === "cargando" && (
           <div className="grid h-full place-items-center">
             <Loader2 className="size-10 animate-spin text-emerald-600" aria-label="Calculando corte" />
@@ -187,7 +187,7 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
         )}
 
         {cifras && arqueo && (
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
             <section className="flex flex-col gap-4">
               <div className="rounded-3xl bg-white p-6 shadow-sm dark:bg-slate-900">
                 <div className="mb-2 flex items-center justify-between">
