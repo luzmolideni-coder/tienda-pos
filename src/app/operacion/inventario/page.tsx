@@ -309,7 +309,7 @@ export default function InventarioFisicoPage() {
         <aside
           className={`flex-col gap-4 overflow-y-auto overscroll-contain bg-white p-5 md:flex md:w-[26rem] md:shrink-0 md:border-l md:border-slate-200 md:p-6 dark:bg-slate-900 md:dark:border-slate-800 ${
             seleccionado
-              ? "fixed inset-x-0 bottom-0 z-[45] flex max-h-[90dvh] rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl md:static md:max-h-none md:rounded-none md:pb-6 md:shadow-none"
+              ? "fixed inset-x-0 bottom-0 z-[45] mx-auto flex max-h-[90dvh] w-full max-w-md rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl md:static md:mx-0 md:max-h-none md:max-w-none md:rounded-none md:pb-6 md:shadow-none"
               : "hidden"
           }`}
         >

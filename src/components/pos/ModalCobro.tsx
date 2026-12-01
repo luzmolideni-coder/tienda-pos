@@ -62,7 +62,7 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
         aria-modal="true"
         aria-labelledby="titulo-cobro"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-2xl flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:gap-6 md:p-8 dark:bg-slate-900"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:gap-5 md:p-6 dark:bg-slate-900"
       >
         <div className="flex items-start justify-between">
           <div>
@@ -91,7 +91,7 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
               aria-checked={metodo === valor}
               disabled={guardando}
               onClick={() => setMetodo(valor)}
-              className={`pressable flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-medium ring-2 sm:text-base md:h-20 md:text-lg ${
+              className={`pressable flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-medium ring-2 sm:text-base md:h-20 ${
                 metodo === valor
                   ? "bg-emerald-50 text-emerald-700 ring-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
                   : "bg-slate-50 text-slate-600 ring-transparent dark:bg-slate-800 dark:text-slate-300"
@@ -105,7 +105,7 @@ export function ModalCobro({ total, onCerrar, onConfirmar }: ModalCobroProps) {
 
         {esEfectivo && (
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <div className="grid grid-cols-3 gap-2">
               {BILLETES.map((billete) => (
                 <button
                   key={billete}

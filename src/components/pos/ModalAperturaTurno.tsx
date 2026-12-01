@@ -48,7 +48,7 @@ export function ModalAperturaTurno({ nombreUsuario, fondoSugerido, onAbrir, onCa
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-turno"
-        className="flex max-h-[90dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:gap-6 md:p-8 dark:bg-slate-900"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl md:gap-6 md:p-8 dark:bg-slate-900"
       >
         <div className="flex items-center gap-4">
           <span className="grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">

@@ -11,6 +11,7 @@ import { ModalAperturaTurno } from "@/components/pos/ModalAperturaTurno";
 import { ModalCobro } from "@/components/pos/ModalCobro";
 import { ModalMovimiento } from "@/components/pos/ModalMovimiento";
 import { NavInferior } from "@/components/nav/NavInferior";
+import { EVENTO_ABRIR_CORTE, PARAMETRO_CORTE } from "@/components/nav/secciones";
 import { NavLateral } from "@/components/nav/NavLateral";
 import { BarraCarritoMovil, DrawerCarrito } from "@/components/pos/CarritoMovil";
 import { useRequiereSesion } from "@/components/session/SessionProvider";
@@ -47,10 +48,32 @@ export default function CobroPage() {
   const [viendoPedido, setViendoPedido] = useState(false);
   const [registrandoMovimiento, setRegistrandoMovimiento] = useState(false);
   const [enCorte, setEnCorte] = useState(false);
+  // El botón "Corte" de la barra inferior puede pedirlo antes de que se conozca el turno.
+  const [cortePendiente, setCortePendiente] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [alertaPrecio, setAlertaPrecio] = useState<string | null>(null);
   const [estadoTurno, setEstadoTurno] = useState<"buscando" | "listo" | "sin-turno" | "error">("buscando");
   const [errorTurno, setErrorTurno] = useState<string | null>(null);
+
+  // "Corte" desde la barra inferior: evento si ya estamos aquí, parámetro ?corte=1 si venimos de otra pantalla.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(PARAMETRO_CORTE)) {
+      setCortePendiente(true);
+      url.searchParams.delete(PARAMETRO_CORTE);
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+    const alPedirCorte = () => setCortePendiente(true);
+    window.addEventListener(EVENTO_ABRIR_CORTE, alPedirCorte);
+    return () => window.removeEventListener(EVENTO_ABRIR_CORTE, alPedirCorte);
+  }, []);
+
+  // Se abre en cuanto hay turno; si no lo hay, primero aparece la apertura de turno.
+  useEffect(() => {
+    if (!cortePendiente || estadoTurno === "buscando") return;
+    if (estadoTurno === "listo" && turno) setEnCorte(true);
+    setCortePendiente(false);
+  }, [cortePendiente, estadoTurno, turno]);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -209,8 +232,8 @@ export default function CobroPage() {
         />
 
         <div className="flex min-h-0 flex-1">
-          {/* pb-24 en celular: espacio para la barra flotante del pedido. */}
-          <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-24 md:p-6">
+          {/* pb-24 hasta lg: espacio para la barra flotante del ticket. */}
+          <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-24 md:p-6 md:pb-28 lg:pb-6">
             {cargando ? (
               <div className="grid h-full place-items-center">
                 <Loader2 className="size-10 animate-spin text-emerald-600" aria-label="Cargando productos" />
@@ -345,7 +368,7 @@ export default function CobroPage() {
       {alertaPrecio && (
         <div
           role="alert"
-          className="fixed bottom-44 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-amber-500 px-5 py-3 text-base font-medium text-amber-950 shadow-xl md:bottom-8 md:px-6 md:py-4 md:text-lg"
+          className="fixed bottom-44 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-amber-500 px-5 py-3 text-base font-medium text-amber-950 shadow-xl md:bottom-28 md:px-6 md:py-4 md:text-lg lg:bottom-8"
         >
           <AlertTriangle className="size-6 shrink-0" aria-hidden />
           {alertaPrecio}
@@ -355,7 +378,7 @@ export default function CobroPage() {
       {aviso && !alertaPrecio && (
         <div
           role="status"
-          className="fixed bottom-44 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-slate-900 px-5 py-3 text-base font-medium text-white shadow-xl md:bottom-8 md:px-6 md:py-4 md:text-lg"
+          className="fixed bottom-44 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-slate-900 px-5 py-3 text-base font-medium text-white shadow-xl md:bottom-28 md:px-6 md:py-4 md:text-lg lg:bottom-8"
         >
           <CheckCircle2 className="size-6 text-emerald-400" aria-hidden />
           {aviso}

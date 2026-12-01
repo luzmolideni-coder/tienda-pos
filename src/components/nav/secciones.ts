@@ -16,3 +16,8 @@ export function seccionesPara(rol: string | undefined) {
 export function esActiva(href: string, ruta: string): boolean {
   return href === "/" ? ruta === "/" : ruta.startsWith(href);
 }
+
+/** La barra inferior pide abrir el corte de caja; la pantalla de Venta lo escucha. */
+export const EVENTO_ABRIR_CORTE = "pos:abrir-corte";
+/** Si se pide el corte desde otra pantalla, se llega a Venta con este parámetro. */
+export const PARAMETRO_CORTE = "corte";

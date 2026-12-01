@@ -11,12 +11,12 @@ interface CarritoProps {
   onCambiarCantidad: (productoId: Producto["id"], delta: number) => void;
   onVaciar: () => void;
   onCobrar: () => void;
-  /** Clases del contenedor: por omisión, el panel lateral de tablet (oculto en celular). */
+  /** Clases del contenedor: por omisión, el panel lateral (solo desde lg; abajo de eso va en DrawerCarrito). */
   className?: string;
 }
 
 const PANEL_LATERAL =
-  "hidden w-[26rem] shrink-0 flex-col border-l border-slate-200 bg-white md:flex dark:border-slate-800 dark:bg-slate-900";
+  "hidden w-[26rem] shrink-0 flex-col border-l border-slate-200 bg-white lg:flex dark:border-slate-800 dark:bg-slate-900";
 
 const botonCantidad =
   "pressable grid size-12 place-items-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200";

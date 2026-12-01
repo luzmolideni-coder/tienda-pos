@@ -10,7 +10,7 @@ interface GridProductosProps {
 
 export function GridProductos({ productos, onAgregar }: GridProductosProps) {
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {productos.map((p) => {
         const sinPrecio = !(p.precio_venta > 0);
         return (
