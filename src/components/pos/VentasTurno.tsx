@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, History, Loader2, Receipt, RefreshCw, X } from "lucide-react";
+import { ChevronRight, History, Loader2, Receipt, RefreshCw, Tag, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { SelectorMetodo } from "@/components/pos/SelectorMetodo";
 import { useSession } from "@/components/session/SessionProvider";
@@ -121,6 +121,12 @@ export function VentasTurno({ turno, onCambio }: VentasTurnoProps) {
                       {textoCambio(v.cambios[v.cambios.length - 1])}
                     </span>
                   )}
+                  {v.productos.some((p) => p.ajuste) && (
+                    <span className="mr-1.5 mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                      <Tag className="size-3.5 shrink-0" aria-hidden />
+                      Precio ajustado
+                    </span>
+                  )}
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1.5">
                   <span className="text-lg font-bold tabular-nums">{formatMXN(v.total)}</span>
@@ -213,7 +219,17 @@ function ModalVenta({ venta, onCerrar, onGuardar }: ModalVentaProps) {
           {venta.productos.map((p, i) => (
             <li key={i} className="flex gap-3 py-1">
               <span className="w-8 shrink-0 text-right font-semibold tabular-nums">{p.cantidad}</span>
-              {p.nombre}
+              <span className="min-w-0 flex-1">
+                {p.nombre}
+                {p.ajuste && (
+                  <span className="block text-sm text-amber-800 dark:text-amber-300">
+                    Precio ajustado, en catálogo {formatMXN(Number(p.ajuste.precio_catalogo))}
+                    {p.ajuste.usuario && ` · ${p.ajuste.usuario}`}
+                    {!p.ajuste.reportado && " · sin reporte a Dirección"}
+                  </span>
+                )}
+              </span>
+              {p.precio !== undefined && <span className="shrink-0 tabular-nums text-slate-500">{formatMXN(p.precio)}</span>}
             </li>
           ))}
         </ul>

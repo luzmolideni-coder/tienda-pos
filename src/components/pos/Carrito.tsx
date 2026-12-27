@@ -10,6 +10,7 @@ interface CarritoProps {
   piezas: number;
   onCambiarCantidad: (productoId: Producto["id"], delta: number) => void;
   onVaciar: () => void;
+  /** Recibe el producto con su precio de catálogo, aunque en el ticket se cobre otro. */
   onReportarPrecio: (producto: Producto) => void;
   onCobrar: () => void;
   /** Clases del contenedor: por omisión, el panel lateral (solo desde lg; abajo de eso va en DrawerCarrito). */
@@ -47,14 +48,14 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onR
         </div>
       ) : (
         <ul className="flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-800">
-          {items.map(({ producto, cantidad }) => (
-            <li key={producto.id} className="flex items-center gap-2 px-4 py-3 md:gap-3 md:px-6">
+          {items.map(({ producto, cantidad, precioCatalogo }) => (
+            <li key={producto.id} className="flex flex-wrap items-center gap-2 px-4 py-3 md:gap-3 md:px-6">
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 font-medium leading-snug">{producto.nombre}</p>
                 <button
                   type="button"
                   aria-label={`Cambiar precio de ${producto.nombre}`}
-                  onClick={() => onReportarPrecio(producto)}
+                  onClick={() => onReportarPrecio({ ...producto, precio_venta: precioCatalogo ?? producto.precio_venta })}
                   className="pressable -ml-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm tabular-nums text-slate-500 underline decoration-dotted underline-offset-4"
                 >
                   <Tag className="size-4 shrink-0" aria-hidden />
@@ -83,6 +84,13 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onR
               <p className="w-20 text-right font-semibold tabular-nums md:w-24">
                 {formatMXN(redondear(producto.precio_venta * cantidad))}
               </p>
+              {precioCatalogo !== undefined && (
+                <p className="basis-full">
+                  <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                    Precio ajustado · pendiente en Dirección
+                  </span>
+                </p>
+              )}
             </li>
           ))}
         </ul>

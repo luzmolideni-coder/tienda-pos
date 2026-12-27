@@ -389,14 +389,13 @@ export default function CobroPage() {
 
       {cambiandoPrecio && (
         <ModalPrecio
+          enTicket
           producto={cambiandoPrecio}
           onCerrar={() => setCambiandoPrecio(null)}
-          onListo={(mensaje, precioNuevo) => {
+          onListo={({ mensaje, precio, aprobado }) => {
             const { id } = cambiandoPrecio;
-            if (precioNuevo !== undefined) {
-              setProductos((lista) => lista.map((p) => (p.id === id ? { ...p, precio_venta: precioNuevo } : p)));
-              carrito.actualizarPrecio(id, precioNuevo);
-            }
+            if (aprobado) setProductos((lista) => lista.map((p) => (p.id === id ? { ...p, precio_venta: precio } : p)));
+            carrito.actualizarPrecio(id, precio, !aprobado);
             setCambiandoPrecio(null);
             setAviso(mensaje);
           }}

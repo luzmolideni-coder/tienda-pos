@@ -219,12 +219,26 @@ export interface CambioMetodo {
   usuario: string | null;
 }
 
+export interface ProductoVendido {
+  nombre: string;
+  cantidad: number;
+  /** precio y ajuste no llegan si falta ejecutar supabase/precio_temporal.sql. */
+  precio?: number;
+  /** Se cobró a un precio distinto al del catálogo. */
+  ajuste?: {
+    precio_catalogo: number;
+    usuario: string | null;
+    /** false: no hay solicitud a Dirección que lo respalde. */
+    reportado: boolean;
+  } | null;
+}
+
 export interface VentaTurno {
   id: string;
   hora: string;
   total: number;
   metodo: MetodoPago;
-  productos: { nombre: string; cantidad: number }[];
+  productos: ProductoVendido[];
   /** Del más antiguo al más reciente. */
   cambios: CambioMetodo[];
 }
@@ -235,7 +249,7 @@ export async function cargarVentasTurno(usuario: Usuario, turnoId: Id): Promise<
   return (ventas ?? []).map((v) => ({
     ...v,
     total: Number(v.total),
-    productos: v.productos.map((p) => ({ ...p, cantidad: Number(p.cantidad) })),
+    productos: v.productos.map((p) => ({ ...p, cantidad: Number(p.cantidad), precio: p.precio == null ? undefined : Number(p.precio) })),
   }));
 }
 

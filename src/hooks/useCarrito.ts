@@ -30,10 +30,21 @@ export function useCarrito() {
     setItems((actual) => actual.filter((i) => i.producto.id !== productoId));
   }, []);
 
-  /** Si cambia el precio de un producto que ya está en el ticket, se cobra el nuevo. */
-  const actualizarPrecio = useCallback((productoId: Producto["id"], precio: number) => {
+  /**
+   * Cambia el precio de un renglón del ticket. Temporal: solo vale para esta venta y conserva el del
+   * catálogo; si no, es el nuevo precio del producto (lo editó ADMIN).
+   */
+  const actualizarPrecio = useCallback((productoId: Producto["id"], precio: number, temporal: boolean) => {
     setItems((actual) =>
-      actual.map((i) => (i.producto.id === productoId ? { ...i, producto: { ...i.producto, precio_venta: precio } } : i)),
+      actual.map((i) =>
+        i.producto.id === productoId
+          ? {
+              ...i,
+              producto: { ...i.producto, precio_venta: precio },
+              precioCatalogo: temporal ? (i.precioCatalogo ?? i.producto.precio_venta) : undefined,
+            }
+          : i,
+      ),
     );
   }, []);
 

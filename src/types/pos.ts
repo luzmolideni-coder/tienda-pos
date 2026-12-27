@@ -33,7 +33,10 @@ export interface Proveedor {
 }
 
 export interface ItemCarrito {
+  /** precio_venta es lo que se cobra en este ticket; puede ser temporal (ver precioCatalogo). */
   producto: Producto;
+  /** Precio real del catálogo, solo si en este ticket se cobra otro pendiente de aprobar en Dirección. */
+  precioCatalogo?: number;
   cantidad: number;
 }
 

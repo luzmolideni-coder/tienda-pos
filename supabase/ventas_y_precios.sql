@@ -1,6 +1,7 @@
 -- =====================================================================================
 -- Tienda POS · Historial de ventas del turno, cambio de método de pago y solicitudes de precio
 -- Ejecutar completo en Supabase → SQL Editor DESPUÉS de seguridad.sql. Es idempotente.
+-- Si se vuelve a correr, ejecutar después precio_temporal.sql, que actualiza dos de estas funciones.
 --
 -- 1. pos_ventas_turno: ventas del turno una por una, con productos y cambios de método.
 -- 2. pos_cambiar_metodo_pago: corrige el método de una venta mientras su turno siga ABIERTO.

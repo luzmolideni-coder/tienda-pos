@@ -458,9 +458,9 @@ export default function InventarioFisicoPage() {
         <ModalPrecio
           producto={seleccionado}
           onCerrar={() => setCambiandoPrecio(false)}
-          onListo={(mensaje, precioNuevo) => {
-            if (precioNuevo !== undefined) {
-              const actualizado = { ...seleccionado, precio_venta: precioNuevo };
+          onListo={({ mensaje, precio, aprobado }) => {
+            if (aprobado) {
+              const actualizado = { ...seleccionado, precio_venta: precio };
               setProductos((lista) => lista.map((p) => (p.id === actualizado.id ? actualizado : p)));
               setSeleccionado(actualizado);
             }

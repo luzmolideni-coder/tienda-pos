@@ -16,12 +16,14 @@ const campo =
 interface ModalPrecioProps {
   producto: Producto;
   onCerrar: () => void;
-  /** precioNuevo solo viene si el precio ya cambió (ADMIN); si no, quedó pendiente de Dirección. */
-  onListo: (mensaje: string, precioNuevo?: number) => void;
+  /** En Vender: el precio reportado se cobra desde ya en el ticket abierto. */
+  enTicket?: boolean;
+  /** aprobado: el precio del catálogo ya cambió (ADMIN); si no, quedó pendiente de Dirección. */
+  onListo: (resultado: { mensaje: string; precio: number; aprobado: boolean }) => void;
 }
 
 /** OPERACION reporta un precio para que Dirección lo apruebe; ADMIN lo cambia en el momento. */
-export function ModalPrecio({ producto, onCerrar, onListo }: ModalPrecioProps) {
+export function ModalPrecio({ producto, enTicket = false, onCerrar, onListo }: ModalPrecioProps) {
   const { usuario } = useSession();
   const admin = !!usuario && esAdmin(usuario.rol);
   const [texto, setTexto] = useState("");
@@ -45,8 +47,16 @@ export function ModalPrecio({ producto, onCerrar, onListo }: ModalPrecioProps) {
     setError(null);
     try {
       const estado = await solicitarPrecio(usuario, producto.id, precio, motivo);
-      if (estado === "aprobada") onListo(`${producto.nombre}: precio actualizado a ${formatMXN(precio)}`, precio);
-      else onListo("Cambio enviado a Dirección para actualizar el precio fijo");
+      const aprobado = estado === "aprobada";
+      onListo({
+        aprobado,
+        precio,
+        mensaje: aprobado
+          ? `${producto.nombre}: precio actualizado a ${formatMXN(precio)}`
+          : enTicket
+            ? `Esta venta se cobra a ${formatMXN(precio)}. Cambio enviado a Dirección`
+            : "Cambio enviado a Dirección para actualizar el precio fijo",
+      });
     } catch (e) {
       console.error(e);
       const detalle = e && typeof e === "object" && "message" in e ? String(e.message) : "";
@@ -140,6 +150,10 @@ export function ModalPrecio({ producto, onCerrar, onListo }: ModalPrecioProps) {
           </div>
         </div>
 
+        {enTicket && !admin && (
+          <p className="text-sm text-slate-500">Se cobra solo en este ticket. El precio de la tienda no cambia hasta que Dirección lo apruebe.</p>
+        )}
+
         {error && (
           <p role="alert" className="rounded-xl bg-red-50 p-3 font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
             {error}
@@ -152,7 +166,7 @@ export function ModalPrecio({ producto, onCerrar, onListo }: ModalPrecioProps) {
           className="pressable flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-emerald-600 px-4 text-lg font-semibold text-white disabled:opacity-40"
         >
           {guardando && <Loader2 className="size-6 animate-spin" aria-hidden />}
-          {guardando ? "Guardando…" : admin ? "Guardar precio" : "Enviar a Dirección"}
+          {guardando ? "Guardando…" : admin ? "Guardar precio" : enTicket ? "Usar en este ticket" : "Enviar a Dirección"}
         </button>
       </form>
     </div>
