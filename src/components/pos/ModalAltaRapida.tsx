@@ -2,7 +2,7 @@
 
 import { Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { formatMXN } from "@/lib/format";
+import { formatMXN, precioDeTexto } from "@/lib/format";
 
 export interface DatosAlta {
   codigo: string;
@@ -16,14 +16,6 @@ interface ModalAltaRapidaProps {
   onCerrar: () => void;
   /** Debe lanzar un error si no se pudo guardar. */
   onGuardar: (datos: DatosAlta) => Promise<void>;
-}
-
-/** "18.50" o "18,50" → 18.5. null si no es un precio (p. ej. un código leído en este campo). */
-function precioDeTexto(texto: string): number | null {
-  const limpio = texto.trim().replace(",", ".");
-  if (!/^(\d{1,5}(\.\d{0,2})?|\.\d{1,2})$/.test(limpio)) return null;
-  const precio = Number(limpio);
-  return precio > 0 ? precio : null;
 }
 
 const campo =

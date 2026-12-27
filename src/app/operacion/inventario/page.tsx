@@ -1,14 +1,17 @@
 "use client";
 
-import { Camera, CheckCircle2, ClipboardCheck, Loader2, PackageSearch, RefreshCw, ScanBarcode, Search, X } from "lucide-react";
+import { Camera, CheckCircle2, ClipboardCheck, Loader2, PackageSearch, RefreshCw, ScanBarcode, Search, Tag, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Aviso } from "@/components/comun/Aviso";
 import { CapturarCodigoReal, ElegirProductoParaCodigo } from "@/components/operacion/AsignarCodigo";
 import { EscanerCamara } from "@/components/operacion/EscanerCamara";
+import { ModalPrecio } from "@/components/pos/ModalPrecio";
 import { aplicarTecla, montoDeTexto, TecladoMonto, type Tecla } from "@/components/pos/TecladoMonto";
 import { useSession } from "@/components/session/SessionProvider";
 import { buscarPorCodigo as encontrarPorCodigo, esCodigoReal } from "@/lib/codigos";
 import { ajustarInventario, asignarCodigo, cargarProductosActivos } from "@/lib/datos";
+import { formatMXN } from "@/lib/format";
+import { esAdmin } from "@/lib/roles";
 import type { Producto } from "@/types/pos";
 
 interface Contado {
@@ -47,6 +50,7 @@ export default function InventarioFisicoPage() {
   const [codigoSinProducto, setCodigoSinProducto] = useState<string | null>(null);
   // Producto con código provisional al que se le va a escanear el real.
   const [capturandoCodigo, setCapturandoCodigo] = useState(false);
+  const [cambiandoPrecio, setCambiandoPrecio] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const ocultarAviso = useCallback(() => setAviso(null), []);
 
@@ -327,6 +331,19 @@ export default function InventarioFisicoPage() {
                 <p className="text-2xl font-semibold leading-tight">{seleccionado.nombre}</p>
                 {seleccionado.codigo_barras && <p className="text-sm text-slate-500">{seleccionado.codigo_barras}</p>}
               </div>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-slate-500">
+                  Precio <span className="text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-100">{formatMXN(seleccionado.precio_venta)}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCambiandoPrecio(true)}
+                  className="pressable flex min-h-11 items-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-semibold dark:bg-slate-800"
+                >
+                  <Tag className="size-4 shrink-0" aria-hidden />
+                  {usuario && esAdmin(usuario.rol) ? "Editar precio" : "Reportar cambio de precio"}
+                </button>
+              </div>
               {!esCodigoReal(seleccionado.codigo_barras) && (
                 <button
                   type="button"
@@ -433,6 +450,22 @@ export default function InventarioFisicoPage() {
             const actualizado = await guardarCodigo(seleccionado, codigo);
             setCapturandoCodigo(false);
             if (actualizado) setSeleccionado(actualizado);
+          }}
+        />
+      )}
+
+      {cambiandoPrecio && seleccionado && (
+        <ModalPrecio
+          producto={seleccionado}
+          onCerrar={() => setCambiandoPrecio(false)}
+          onListo={(mensaje, precioNuevo) => {
+            if (precioNuevo !== undefined) {
+              const actualizado = { ...seleccionado, precio_venta: precioNuevo };
+              setProductos((lista) => lista.map((p) => (p.id === actualizado.id ? actualizado : p)));
+              setSeleccionado(actualizado);
+            }
+            setCambiandoPrecio(false);
+            setAviso(mensaje);
           }}
         />
       )}

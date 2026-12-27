@@ -32,6 +32,8 @@ PRODUCTO NUEVO: si no existe, tocar "Dar de alta producto rápido" (en Vender, o
 SIN PRECIO: un producto "Sin precio" no se puede cobrar; Dirección debe asignarle precio.
 CAJA: el botón "Caja" en Vender registra entradas de efectivo, pagos a proveedor y gastos.
 CORTE: tocar "Corte", contar el efectivo, escribir el total, tocar "Cerrar turno" dos veces, imprimir o descargar el comprobante y "Terminar y salir".
+VENTAS DEL TURNO: en "Corte", pestaña "Ventas del turno", se ve cada venta. Para corregir la forma de pago: tocar la venta, "Cambiar método de pago", elegir la correcta y confirmar. Solo se puede con el turno abierto.
+PRECIO EQUIVOCADO: tocar el precio del producto en el ticket, o en Inventario elegir el producto y "Reportar cambio de precio"; poner el precio sugerido y "Enviar a Dirección". El precio no cambia hasta que Dirección lo apruebe.
 INVENTARIO: buscar o escanear el producto, escribir las piezas contadas y "Guardar conteo". Si dice "Código provisional", se puede escanear el código real ahí mismo.
 PEDIDOS: elegir proveedor, poner piezas y "Enviar pedido"; Dirección lo aprueba.
 COMPRAS: al llegar mercancía, cargar el pedido aprobado o capturar el ticket, revisar piezas y costos y "Confirmar recepción" dos veces.

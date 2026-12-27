@@ -11,6 +11,7 @@ import { ModalAltaRapida, type DatosAlta } from "@/components/pos/ModalAltaRapid
 import { ModalAperturaTurno } from "@/components/pos/ModalAperturaTurno";
 import { ModalCobro } from "@/components/pos/ModalCobro";
 import { ModalMovimiento } from "@/components/pos/ModalMovimiento";
+import { ModalPrecio } from "@/components/pos/ModalPrecio";
 import { NavInferior } from "@/components/nav/NavInferior";
 import { EVENTO_ABRIR_CORTE, PARAMETRO_CORTE } from "@/components/nav/secciones";
 import { NavLateral } from "@/components/nav/NavLateral";
@@ -52,6 +53,7 @@ export default function CobroPage() {
   const [escaneando, setEscaneando] = useState(false);
   // Datos ya conocidos del producto por dar de alta; null con el modal cerrado.
   const [alta, setAlta] = useState<{ codigo?: string; nombre?: string } | null>(null);
+  const [cambiandoPrecio, setCambiandoPrecio] = useState<Producto | null>(null);
   const [registrandoMovimiento, setRegistrandoMovimiento] = useState(false);
   const [enCorte, setEnCorte] = useState(false);
   // El botón "Corte" de la barra inferior puede pedirlo antes de que se conozca el turno.
@@ -352,6 +354,7 @@ export default function CobroPage() {
             total={carrito.total}
             piezas={carrito.piezas}
             onCambiarCantidad={carrito.cambiarCantidad}
+            onReportarPrecio={setCambiandoPrecio}
             onVaciar={carrito.vaciar}
             onCobrar={() => setCobrando(true)}
           />
@@ -371,6 +374,7 @@ export default function CobroPage() {
           total={carrito.total}
           piezas={carrito.piezas}
           onCambiarCantidad={carrito.cambiarCantidad}
+          onReportarPrecio={setCambiandoPrecio}
           onVaciar={() => {
             carrito.vaciar();
             setViendoPedido(false);
@@ -380,6 +384,22 @@ export default function CobroPage() {
             setCobrando(true);
           }}
           onCerrar={() => setViendoPedido(false)}
+        />
+      )}
+
+      {cambiandoPrecio && (
+        <ModalPrecio
+          producto={cambiandoPrecio}
+          onCerrar={() => setCambiandoPrecio(null)}
+          onListo={(mensaje, precioNuevo) => {
+            const { id } = cambiandoPrecio;
+            if (precioNuevo !== undefined) {
+              setProductos((lista) => lista.map((p) => (p.id === id ? { ...p, precio_venta: precioNuevo } : p)));
+              carrito.actualizarPrecio(id, precioNuevo);
+            }
+            setCambiandoPrecio(null);
+            setAviso(mensaje);
+          }}
         />
       )}
 

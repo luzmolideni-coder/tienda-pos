@@ -3,6 +3,7 @@
 import { CheckCircle2, Download, Loader2, LogOut, Printer, RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { aplicarTecla, montoDeTexto, TecladoMonto, type Tecla } from "@/components/pos/TecladoMonto";
+import { VentasTurno } from "@/components/pos/VentasTurno";
 import { calcularArqueo, textoComprobante, textoComprobanteEntrega, type CifrasTurno } from "@/lib/corte";
 import { useSession } from "@/components/session/SessionProvider";
 import { cargarCifrasTurno, cerrarTurno } from "@/lib/datos";
@@ -45,11 +46,13 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
   const [confirmando, setConfirmando] = useState(false);
   const [cerrando, setCerrando] = useState(false);
   const [errorCierre, setErrorCierre] = useState<string | null>(null);
+  const [vista, setVista] = useState<"corte" | "ventas">("corte");
   const { usuario } = useSession();
 
   const cargar = useCallback(async () => {
     if (!usuario) return;
-    setFase({ tipo: "cargando" });
+    // Con cifras ya en pantalla se actualizan sin quitarlas.
+    setFase((f) => (f.tipo === "arqueo" ? f : { tipo: "cargando" }));
     try {
       setFase({ tipo: "arqueo", cifras: await cargarCifrasTurno(usuario, turno) });
     } catch (e) {
@@ -97,6 +100,12 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
     } finally {
       setCerrando(false);
     }
+  };
+
+  // Las cifras cambiaron: hay que volver a confirmar el cierre.
+  const alCambiarVenta = () => {
+    setConfirmando(false);
+    if (!ciego) cargar();
   };
 
   const alertaError = errorCierre && (
@@ -151,7 +160,52 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
         )}
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6">
+      {fase.tipo !== "resumen" && (
+        <div role="tablist" aria-label="Caja" className="flex gap-2 border-b border-slate-200 bg-white px-4 md:px-6 dark:border-slate-800 dark:bg-slate-900 print:hidden">
+          {(["corte", "ventas"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={vista === v}
+              disabled={cerrando}
+              onClick={() => {
+                setVista(v);
+                setConfirmando(false);
+              }}
+              className={`h-12 flex-1 border-b-2 px-4 font-medium md:flex-none ${
+                vista === v ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-500"
+              }`}
+            >
+              {v === "corte" ? "Corte" : "Ventas del turno"}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {vista === "ventas" && fase.tipo !== "resumen" && (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6">
+          <div className="mx-auto flex max-w-3xl flex-col gap-4">
+            {cifras && (
+              <dl className="grid grid-cols-3 gap-2 md:gap-4">
+                {[
+                  ["Efectivo", cifras.ventasEfectivo],
+                  ["Tarjeta", cifras.ventasTarjeta],
+                  ["Transfer.", cifras.ventasTransferencia],
+                ].map(([etiqueta, monto]) => (
+                  <div key={etiqueta} className="min-w-0 rounded-2xl bg-white p-3 shadow-sm md:p-4 dark:bg-slate-900">
+                    <dt className="text-sm text-slate-500">{etiqueta}</dt>
+                    <dd className="font-bold tabular-nums md:text-2xl">{formatMXN(Number(monto))}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <VentasTurno turno={turno} onCambio={alCambiarVenta} />
+          </div>
+        </div>
+      )}
+
+      <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 ${vista === "ventas" && fase.tipo !== "resumen" ? "hidden" : ""}`}>
         {fase.tipo === "cargando" && (
           <div className="grid h-full place-items-center">
             <Loader2 className="size-10 animate-spin text-emerald-600" aria-label="Calculando corte" />
@@ -180,7 +234,7 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
                 {formatMXN(montoDeTexto(contadoTexto))}
               </p>
             </div>
-            <TecladoMonto onTecla={alTecla} deshabilitado={cerrando} />
+            <TecladoMonto onTecla={alTecla} deshabilitado={cerrando || vista === "ventas"} />
             {alertaError}
             {botonCerrar}
           </div>
@@ -254,7 +308,7 @@ export function CorteCaja({ turno, cajero, ciego, onCancelar, onTerminar }: Cort
                 </div>
               </div>
 
-              <TecladoMonto onTecla={alTecla} deshabilitado={cerrando} />
+              <TecladoMonto onTecla={alTecla} deshabilitado={cerrando || vista === "ventas"} />
 
               {alertaError}
 

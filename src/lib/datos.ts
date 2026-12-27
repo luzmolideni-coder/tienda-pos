@@ -209,3 +209,51 @@ export async function altaRapidaProducto(usuario: Usuario, datos: { codigo: stri
   });
   return { ...p, precio_venta: Number(p.precio_venta), costo_actual: Number(p.costo_actual) };
 }
+
+/* ---------- Ventas del turno ---------- */
+
+export interface CambioMetodo {
+  de: string;
+  a: string;
+  hora: string;
+  usuario: string | null;
+}
+
+export interface VentaTurno {
+  id: string;
+  hora: string;
+  total: number;
+  metodo: MetodoPago;
+  productos: { nombre: string; cantidad: number }[];
+  /** Del más antiguo al más reciente. */
+  cambios: CambioMetodo[];
+}
+
+/** Ventas del turno, de la más reciente a la más antigua (pos_ventas_turno). */
+export async function cargarVentasTurno(usuario: Usuario, turnoId: Id): Promise<VentaTurno[]> {
+  const ventas = await rpcSeguro<VentaTurno[]>("pos_ventas_turno", { p_token: usuario.token, p_turno_id: turnoId });
+  return (ventas ?? []).map((v) => ({
+    ...v,
+    total: Number(v.total),
+    productos: v.productos.map((p) => ({ ...p, cantidad: Number(p.cantidad) })),
+  }));
+}
+
+/** Corrige el método de una venta; la base solo lo permite con el turno abierto y deja registro. */
+export async function cambiarMetodoPago(usuario: Usuario, ventaId: string, metodo: MetodoPago): Promise<void> {
+  await rpcSeguro("pos_cambiar_metodo_pago", { p_token: usuario.token, p_venta_id: ventaId, p_metodo: metodo });
+}
+
+/**
+ * Pide cambiar un precio (pos_solicitar_precio). Para ADMIN la base lo aplica en el momento
+ * ("aprobada"); para los demás queda "pendiente" hasta que Dirección lo revise.
+ */
+export async function solicitarPrecio(usuario: Usuario, productoId: Id, precio: number, motivo: string): Promise<"pendiente" | "aprobada"> {
+  const r = await rpcSeguro<{ estado: "pendiente" | "aprobada" }>("pos_solicitar_precio", {
+    p_token: usuario.token,
+    p_producto_id: productoId,
+    p_precio: precio,
+    p_motivo: motivo.trim() || null,
+  });
+  return r.estado;
+}

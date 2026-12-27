@@ -1,25 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Aviso } from "@/components/comun/Aviso";
 import { FiltrosPanel } from "@/components/direccion/FiltrosPanel";
 import { HistorialCortes } from "@/components/direccion/HistorialCortes";
 import { Seccion } from "@/components/direccion/Seccion";
 import { SemaforoInventario } from "@/components/direccion/SemaforoInventario";
+import { SolicitudesPrecio } from "@/components/direccion/SolicitudesPrecio";
 import { TarjetasKpi } from "@/components/direccion/TarjetasKpi";
 import { useSession } from "@/components/session/SessionProvider";
 import {
   cargarCortes,
   cargarInventario,
   cargarKpis,
+  cargarSolicitudesPrecio,
   cargarTiendas,
   isoLocal,
   rangoDe,
   rangoPersonalizado,
+  resolverSolicitudPrecio,
   type FiltroTienda,
   type Periodo,
   type Rango,
   type Tienda,
 } from "@/lib/panel";
+import { formatMXN } from "@/lib/format";
 
 function mensajeDe(e: unknown): string {
   return e && typeof e === "object" && "message" in e ? String(e.message) : "";
@@ -94,9 +99,14 @@ export default function PanelDireccionPage() {
   const consultaCortes = useMemo(() => (usuario && rango ? () => cargarCortes(usuario, tienda, rango) : null), [usuario, tienda, rango]);
   const consultaInventario = useMemo(() => (usuario ? () => cargarInventario(usuario, tienda) : null), [usuario, tienda]);
 
+  const consultaPrecios = useMemo(() => (usuario ? () => cargarSolicitudesPrecio(usuario, tienda) : null), [usuario, tienda]);
+
   const kpis = useConsulta(consultaKpis);
   const cortes = useConsulta(consultaCortes);
   const inventario = useConsulta(consultaInventario);
+  const precios = useConsulta(consultaPrecios);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const ocultarAviso = useCallback(() => setAviso(null), []);
 
   const variasTiendas = tienda === null && (tiendas?.length ?? 0) > 1;
   const descripcionRango = rango
@@ -134,6 +144,33 @@ export default function PanelDireccionPage() {
 
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain bg-slate-100 p-6 dark:bg-slate-950">
         <Seccion
+          titulo="Cambios de precio por revisar"
+          extra={
+            !!precios.datos?.length && (
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                {precios.datos.length} pendiente{precios.datos.length === 1 ? "" : "s"}
+              </span>
+            )
+          }
+          cargando={precios.cargando && !precios.datos}
+          error={precios.error}
+          onReintentar={precios.recargar}
+        >
+          {precios.datos && (
+            <SolicitudesPrecio
+              solicitudes={precios.datos}
+              variasTiendas={variasTiendas}
+              onResolver={async (s, aprobar) => {
+                if (!usuario) return;
+                await resolverSolicitudPrecio(usuario, s.id, aprobar);
+                setAviso(aprobar ? `${s.productoNombre}: precio actualizado a ${formatMXN(s.precioSugerido)}` : `Solicitud de ${s.productoNombre} descartada`);
+                await precios.recargar();
+              }}
+            />
+          )}
+        </Seccion>
+
+        <Seccion
           titulo="Indicadores"
           extra={<span className="text-slate-500">{descripcionRango}</span>}
           cargando={kpis.cargando || !rango}
@@ -163,6 +200,7 @@ export default function PanelDireccionPage() {
           {cortes.datos && <HistorialCortes cortes={cortes.datos} variasTiendas={variasTiendas} />}
         </Seccion>
       </div>
+      <Aviso mensaje={aviso} onOcultar={ocultarAviso} />
     </>
   );
 }

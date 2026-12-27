@@ -30,6 +30,13 @@ export function useCarrito() {
     setItems((actual) => actual.filter((i) => i.producto.id !== productoId));
   }, []);
 
+  /** Si cambia el precio de un producto que ya está en el ticket, se cobra el nuevo. */
+  const actualizarPrecio = useCallback((productoId: Producto["id"], precio: number) => {
+    setItems((actual) =>
+      actual.map((i) => (i.producto.id === productoId ? { ...i, producto: { ...i.producto, precio_venta: precio } } : i)),
+    );
+  }, []);
+
   const vaciar = useCallback(() => setItems([]), []);
 
   const total = useMemo(
@@ -38,5 +45,5 @@ export function useCarrito() {
   );
   const piezas = useMemo(() => items.reduce((suma, i) => suma + i.cantidad, 0), [items]);
 
-  return { items, agregar, cambiarCantidad, quitar, vaciar, total, piezas };
+  return { items, agregar, cambiarCantidad, quitar, actualizarPrecio, vaciar, total, piezas };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, ShoppingBasket, Trash2 } from "lucide-react";
+import { Minus, Plus, ShoppingBasket, Tag, Trash2 } from "lucide-react";
 import { formatMXN, redondear } from "@/lib/format";
 import type { ItemCarrito, Producto } from "@/types/pos";
 
@@ -10,6 +10,7 @@ interface CarritoProps {
   piezas: number;
   onCambiarCantidad: (productoId: Producto["id"], delta: number) => void;
   onVaciar: () => void;
+  onReportarPrecio: (producto: Producto) => void;
   onCobrar: () => void;
   /** Clases del contenedor: por omisión, el panel lateral (solo desde lg; abajo de eso va en DrawerCarrito). */
   className?: string;
@@ -21,7 +22,7 @@ const PANEL_LATERAL =
 const botonCantidad =
   "pressable grid size-12 place-items-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200";
 
-export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onCobrar, className = PANEL_LATERAL }: CarritoProps) {
+export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onReportarPrecio, onCobrar, className = PANEL_LATERAL }: CarritoProps) {
   return (
     <aside className={className}>
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 md:px-6 dark:border-slate-800">
@@ -50,7 +51,15 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onC
             <li key={producto.id} className="flex items-center gap-2 px-4 py-3 md:gap-3 md:px-6">
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 font-medium leading-snug">{producto.nombre}</p>
-                <p className="text-sm tabular-nums text-slate-500">{formatMXN(producto.precio_venta)} c/u</p>
+                <button
+                  type="button"
+                  aria-label={`Cambiar precio de ${producto.nombre}`}
+                  onClick={() => onReportarPrecio(producto)}
+                  className="pressable -ml-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm tabular-nums text-slate-500 underline decoration-dotted underline-offset-4"
+                >
+                  <Tag className="size-4 shrink-0" aria-hidden />
+                  {formatMXN(producto.precio_venta)} c/u
+                </button>
               </div>
               <div className="flex items-center gap-2">
                 <button

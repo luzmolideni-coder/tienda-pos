@@ -42,6 +42,7 @@ interface DrawerProps {
   piezas: number;
   onCambiarCantidad: (productoId: Producto["id"], delta: number) => void;
   onVaciar: () => void;
+  onReportarPrecio: (producto: Producto) => void;
   onCobrar: () => void;
   onCerrar: () => void;
 }
