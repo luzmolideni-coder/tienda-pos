@@ -14,6 +14,7 @@ import { NavInferior } from "@/components/nav/NavInferior";
 import { EVENTO_ABRIR_CORTE, PARAMETRO_CORTE } from "@/components/nav/secciones";
 import { NavLateral } from "@/components/nav/NavLateral";
 import { BarraCarritoMovil, DrawerCarrito } from "@/components/pos/CarritoMovil";
+import { EscanerCamara, type ResultadoLectura } from "@/components/operacion/EscanerCamara";
 import { useRequiereSesion } from "@/components/session/SessionProvider";
 import { useCarrito } from "@/hooks/useCarrito";
 import { ETIQUETA_MOVIMIENTO } from "@/lib/corte";
@@ -46,6 +47,7 @@ export default function CobroPage() {
   const [busqueda, setBusqueda] = useState("");
   const [cobrando, setCobrando] = useState(false);
   const [viendoPedido, setViendoPedido] = useState(false);
+  const [escaneando, setEscaneando] = useState(false);
   const [registrandoMovimiento, setRegistrandoMovimiento] = useState(false);
   const [enCorte, setEnCorte] = useState(false);
   // El botón "Corte" de la barra inferior puede pedirlo antes de que se conozca el turno.
@@ -176,6 +178,26 @@ export default function CobroPage() {
     }
   };
 
+  /** Código leído con la cámara: agrega el producto y devuelve el aviso que muestra el escáner. */
+  const agregarEscaneado = async (codigo: string): Promise<ResultadoLectura> => {
+    let producto = buscarPorCodigo(productos, codigo);
+    if (!producto) {
+      // Pudo asignarse hace un momento desde Inventario en otro dispositivo: se busca en el catálogo actual.
+      try {
+        const actuales = await cargarProductosActivos();
+        setProductos(actuales);
+        producto = buscarPorCodigo(actuales, codigo);
+      } catch (e) {
+        console.error(e);
+        return { ok: false, mensaje: "No se pudo consultar el catálogo. Revisa la conexión." };
+      }
+    }
+    if (!producto) return { ok: false, mensaje: `Código ${codigo} no encontrado` };
+    if (!(producto.precio_venta > 0)) return { ok: false, mensaje: `${producto.nombre} no tiene precio. Pide a Dirección que lo asigne.` };
+    carrito.agregar(producto);
+    return { ok: true, mensaje: `${producto.nombre} agregado · ${formatMXN(producto.precio_venta)}` };
+  };
+
   const cambiarUsuario = () => {
     cerrarSesion();
     router.replace("/login");
@@ -227,6 +249,7 @@ export default function CobroPage() {
           busqueda={busqueda}
           onBusqueda={setBusqueda}
           onEnterBusqueda={agregarDesdeBusqueda}
+          onEscanear={() => setEscaneando(true)}
           onMovimiento={() => setRegistrandoMovimiento(true)}
           onCorte={() => setEnCorte(true)}
         />
@@ -293,6 +316,8 @@ export default function CobroPage() {
 
       <BarraCarritoMovil total={carrito.total} piezas={carrito.piezas} onVer={() => setViendoPedido(true)} />
       <NavInferior />
+
+      {escaneando && <EscanerCamara continuo onDetectado={agregarEscaneado} onCerrar={() => setEscaneando(false)} />}
 
       {viendoPedido && (
         <DrawerCarrito

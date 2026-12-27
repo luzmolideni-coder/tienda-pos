@@ -247,6 +247,13 @@ export default function InventarioFisicoPage() {
             </button>
           </div>
 
+          {/* En celular el panel lateral, donde sale este aviso, está oculto si no hay producto elegido. */}
+          {error && !seleccionado && (
+            <p role="alert" className="mx-4 mt-3 rounded-xl bg-red-50 p-3 font-medium text-red-700 md:hidden dark:bg-red-950 dark:text-red-300">
+              {error}
+            </p>
+          )}
+
           <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain px-2 md:px-6 dark:divide-slate-800">
             {visibles.map((p) => {
               const contado = contadoDe.get(String(p.id));
