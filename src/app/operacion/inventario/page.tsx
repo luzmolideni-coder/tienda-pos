@@ -1,10 +1,11 @@
 "use client";
 
-import { Camera, CheckCircle2, ClipboardCheck, Loader2, PackageSearch, RefreshCw, ScanBarcode, Search, Tag, X } from "lucide-react";
+import { Camera, CheckCircle2, ClipboardCheck, Loader2, PackageSearch, Pencil, RefreshCw, ScanBarcode, Search, Tag, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Aviso } from "@/components/comun/Aviso";
 import { CapturarCodigoReal, ElegirProductoParaCodigo } from "@/components/operacion/AsignarCodigo";
 import { EscanerCamara } from "@/components/operacion/EscanerCamara";
+import { ModalNombre } from "@/components/pos/ModalNombre";
 import { ModalPrecio } from "@/components/pos/ModalPrecio";
 import { aplicarTecla, montoDeTexto, TecladoMonto, type Tecla } from "@/components/pos/TecladoMonto";
 import { useSession } from "@/components/session/SessionProvider";
@@ -51,6 +52,7 @@ export default function InventarioFisicoPage() {
   // Producto con código provisional al que se le va a escanear el real.
   const [capturandoCodigo, setCapturandoCodigo] = useState(false);
   const [cambiandoPrecio, setCambiandoPrecio] = useState(false);
+  const [cambiandoNombre, setCambiandoNombre] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const ocultarAviso = useCallback(() => setAviso(null), []);
 
@@ -326,10 +328,20 @@ export default function InventarioFisicoPage() {
         >
           {seleccionado ? (
             <>
-              <div>
-                <p className="text-sm font-medium text-slate-500">Contando</p>
-                <p className="text-2xl font-semibold leading-tight">{seleccionado.nombre}</p>
-                {seleccionado.codigo_barras && <p className="text-sm text-slate-500">{seleccionado.codigo_barras}</p>}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-500">Contando</p>
+                  <p className="break-words text-2xl font-semibold leading-tight">{seleccionado.nombre}</p>
+                  {seleccionado.codigo_barras && <p className="text-sm text-slate-500">{seleccionado.codigo_barras}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCambiandoNombre(true)}
+                  className="pressable flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-semibold dark:bg-slate-800"
+                >
+                  <Pencil className="size-4 shrink-0" aria-hidden />
+                  Editar nombre
+                </button>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-slate-500">
@@ -370,7 +382,7 @@ export default function InventarioFisicoPage() {
                 type="button"
                 disabled={texto === "" || guardando}
                 onClick={guardar}
-                className="pressable flex h-16 items-center justify-center gap-3 rounded-2xl bg-emerald-600 text-xl font-semibold text-white disabled:opacity-40"
+                className="pressable flex h-16 shrink-0 items-center justify-center gap-3 rounded-2xl bg-emerald-600 text-xl font-semibold text-white disabled:opacity-40"
               >
                 {guardando && <Loader2 className="size-6 animate-spin" aria-hidden />}
                 {guardando ? "Guardando…" : "Guardar conteo"}
@@ -450,6 +462,23 @@ export default function InventarioFisicoPage() {
             const actualizado = await guardarCodigo(seleccionado, codigo);
             setCapturandoCodigo(false);
             if (actualizado) setSeleccionado(actualizado);
+          }}
+        />
+      )}
+
+      {cambiandoNombre && seleccionado && (
+        <ModalNombre
+          producto={seleccionado}
+          onCerrar={() => setCambiandoNombre(false)}
+          onListo={({ mensaje, nombre, aprobado }) => {
+            if (aprobado) {
+              const actualizado = { ...seleccionado, nombre };
+              setProductos((lista) => lista.map((p) => (p.id === actualizado.id ? actualizado : p)));
+              setContados((lista) => lista.map((c) => (c.productoId === String(actualizado.id) ? { ...c, nombre } : c)));
+              setSeleccionado(actualizado);
+            }
+            setCambiandoNombre(false);
+            setAviso(mensaje);
           }}
         />
       )}

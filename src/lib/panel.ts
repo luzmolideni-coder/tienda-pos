@@ -247,49 +247,82 @@ export async function cargarCortes(usuario: Usuario, tienda: FiltroTienda, rango
   }));
 }
 
-/* ---------- Cambios de precio por revisar ---------- */
+/* ---------- Cambios de precio y de nombre por revisar ---------- */
 
-export interface SolicitudPrecio {
+export interface SolicitudPendiente {
   id: string;
-  productoNombre: string;
-  /** El precio vigente en este momento, no el de cuando se reportó. */
-  precioActual: number;
-  precioSugerido: number;
-  costoActual: number;
   motivo: string | null;
   usuarioNombre: string;
   tiendaNombre: string;
   creadoEn: string;
 }
 
+export interface SolicitudPrecio extends SolicitudPendiente {
+  productoNombre: string;
+  /** El precio vigente en este momento, no el de cuando se reportó. */
+  precioActual: number;
+  precioSugerido: number;
+  costoActual: number;
+}
+
+export interface SolicitudNombre extends SolicitudPendiente {
+  /** El nombre vigente en este momento, no el de cuando se reportó. */
+  nombreActual: string;
+  nombreSugerido: string;
+}
+
 interface SolicitudBase {
   id: Id;
-  producto_nombre: string;
-  precio_actual: number;
-  precio_sugerido: number;
-  costo_actual: number | null;
   motivo: string | null;
   usuario_nombre: string | null;
   tienda_nombre: string | null;
   creado_en: string;
 }
 
-export async function cargarSolicitudesPrecio(usuario: Usuario, tienda: FiltroTienda): Promise<SolicitudPrecio[]> {
-  const filas = await rpcSeguro<SolicitudBase[]>("panel_solicitudes_precio", { p_token: usuario.token, p_tienda_id: tienda });
-  return (filas ?? []).map((s) => ({
+interface SolicitudPrecioBase extends SolicitudBase {
+  producto_nombre: string;
+  precio_actual: number;
+  precio_sugerido: number;
+  costo_actual: number | null;
+}
+
+interface SolicitudNombreBase extends SolicitudBase {
+  nombre_actual: string;
+  nombre_sugerido: string;
+}
+
+function aPendiente(s: SolicitudBase): SolicitudPendiente {
+  return {
     id: String(s.id),
-    productoNombre: s.producto_nombre,
-    precioActual: Number(s.precio_actual),
-    precioSugerido: Number(s.precio_sugerido),
-    costoActual: Number(s.costo_actual ?? 0),
     motivo: s.motivo,
     usuarioNombre: s.usuario_nombre ?? "Usuario dado de baja",
     tiendaNombre: s.tienda_nombre ?? "—",
     creadoEn: s.creado_en,
+  };
+}
+
+export async function cargarSolicitudesPrecio(usuario: Usuario, tienda: FiltroTienda): Promise<SolicitudPrecio[]> {
+  const filas = await rpcSeguro<SolicitudPrecioBase[]>("panel_solicitudes_precio", { p_token: usuario.token, p_tienda_id: tienda });
+  return (filas ?? []).map((s) => ({
+    ...aPendiente(s),
+    productoNombre: s.producto_nombre,
+    precioActual: Number(s.precio_actual),
+    precioSugerido: Number(s.precio_sugerido),
+    costoActual: Number(s.costo_actual ?? 0),
   }));
 }
 
 /** Aprobar cambia productos.precio_venta; descartar solo cierra la solicitud. */
 export async function resolverSolicitudPrecio(usuario: Usuario, solicitudId: string, aprobar: boolean): Promise<void> {
   await rpcSeguro("panel_resolver_precio", { p_token: usuario.token, p_solicitud_id: solicitudId, p_aprobar: aprobar });
+}
+
+export async function cargarSolicitudesNombre(usuario: Usuario, tienda: FiltroTienda): Promise<SolicitudNombre[]> {
+  const filas = await rpcSeguro<SolicitudNombreBase[]>("panel_solicitudes_nombre", { p_token: usuario.token, p_tienda_id: tienda });
+  return (filas ?? []).map((s) => ({ ...aPendiente(s), nombreActual: s.nombre_actual, nombreSugerido: s.nombre_sugerido }));
+}
+
+/** Aprobar cambia productos.nombre (la base rechaza si ya es de otro producto); descartar solo cierra la solicitud. */
+export async function resolverSolicitudNombre(usuario: Usuario, solicitudId: string, aprobar: boolean): Promise<void> {
+  await rpcSeguro("panel_resolver_nombre", { p_token: usuario.token, p_solicitud_id: solicitudId, p_aprobar: aprobar });
 }

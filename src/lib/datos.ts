@@ -275,3 +275,21 @@ export async function solicitarPrecio(usuario: Usuario, productoId: Id, precio: 
   });
   return r.estado;
 }
+
+/**
+ * Pide cambiar el nombre de un producto (pos_solicitar_nombre), con las mismas reglas que el precio.
+ * La base rechaza un nombre que ya tenga otro producto. nombre: como quedó guardado.
+ */
+export async function solicitarNombre(
+  usuario: Usuario,
+  productoId: Id,
+  nombre: string,
+  motivo: string,
+): Promise<{ estado: "pendiente" | "aprobada"; nombre: string }> {
+  return rpcSeguro("pos_solicitar_nombre", {
+    p_token: usuario.token,
+    p_producto_id: productoId,
+    p_nombre: nombre,
+    p_motivo: motivo.trim() || null,
+  });
+}

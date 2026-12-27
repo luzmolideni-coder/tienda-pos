@@ -6,6 +6,7 @@ import { FiltrosPanel } from "@/components/direccion/FiltrosPanel";
 import { HistorialCortes } from "@/components/direccion/HistorialCortes";
 import { Seccion } from "@/components/direccion/Seccion";
 import { SemaforoInventario } from "@/components/direccion/SemaforoInventario";
+import { SolicitudesNombre } from "@/components/direccion/SolicitudesNombre";
 import { SolicitudesPrecio } from "@/components/direccion/SolicitudesPrecio";
 import { TarjetasKpi } from "@/components/direccion/TarjetasKpi";
 import { useSession } from "@/components/session/SessionProvider";
@@ -13,11 +14,13 @@ import {
   cargarCortes,
   cargarInventario,
   cargarKpis,
+  cargarSolicitudesNombre,
   cargarSolicitudesPrecio,
   cargarTiendas,
   isoLocal,
   rangoDe,
   rangoPersonalizado,
+  resolverSolicitudNombre,
   resolverSolicitudPrecio,
   type FiltroTienda,
   type Periodo,
@@ -65,6 +68,15 @@ function useConsulta<T>(consulta: (() => Promise<T>) | null) {
 
 const fechaCorta = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" });
 
+function Pendientes({ total }: { total?: number }) {
+  if (!total) return null;
+  return (
+    <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+      {total} pendiente{total === 1 ? "" : "s"}
+    </span>
+  );
+}
+
 export default function PanelDireccionPage() {
   const { usuario } = useSession();
   const [tiendas, setTiendas] = useState<Tienda[] | null>(null);
@@ -101,10 +113,13 @@ export default function PanelDireccionPage() {
 
   const consultaPrecios = useMemo(() => (usuario ? () => cargarSolicitudesPrecio(usuario, tienda) : null), [usuario, tienda]);
 
+  const consultaNombres = useMemo(() => (usuario ? () => cargarSolicitudesNombre(usuario, tienda) : null), [usuario, tienda]);
+
   const kpis = useConsulta(consultaKpis);
   const cortes = useConsulta(consultaCortes);
   const inventario = useConsulta(consultaInventario);
   const precios = useConsulta(consultaPrecios);
+  const nombres = useConsulta(consultaNombres);
   const [aviso, setAviso] = useState<string | null>(null);
   const ocultarAviso = useCallback(() => setAviso(null), []);
 
@@ -145,13 +160,7 @@ export default function PanelDireccionPage() {
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain bg-slate-100 p-6 dark:bg-slate-950">
         <Seccion
           titulo="Cambios de precio por revisar"
-          extra={
-            !!precios.datos?.length && (
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                {precios.datos.length} pendiente{precios.datos.length === 1 ? "" : "s"}
-              </span>
-            )
-          }
+          extra={<Pendientes total={precios.datos?.length} />}
           cargando={precios.cargando && !precios.datos}
           error={precios.error}
           onReintentar={precios.recargar}
@@ -165,6 +174,32 @@ export default function PanelDireccionPage() {
                 await resolverSolicitudPrecio(usuario, s.id, aprobar);
                 setAviso(aprobar ? `${s.productoNombre}: precio actualizado a ${formatMXN(s.precioSugerido)}` : `Solicitud de ${s.productoNombre} descartada`);
                 await precios.recargar();
+              }}
+            />
+          )}
+        </Seccion>
+
+        <Seccion
+          titulo="Cambios de nombre por revisar"
+          extra={<Pendientes total={nombres.datos?.length} />}
+          cargando={nombres.cargando && !nombres.datos}
+          error={nombres.error}
+          onReintentar={nombres.recargar}
+        >
+          {nombres.datos && (
+            <SolicitudesNombre
+              solicitudes={nombres.datos}
+              variasTiendas={variasTiendas}
+              onResolver={async (s, aprobar) => {
+                if (!usuario) return;
+                await resolverSolicitudNombre(usuario, s.id, aprobar);
+                setAviso(aprobar ? `${s.nombreActual} ahora se llama ${s.nombreSugerido}` : `Solicitud de ${s.nombreActual} descartada`);
+                // Las otras secciones también muestran el nombre.
+                if (aprobar) {
+                  precios.recargar();
+                  inventario.recargar();
+                }
+                await nombres.recargar();
               }}
             />
           )}
