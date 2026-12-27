@@ -1,12 +1,13 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Loader2, PackageSearch, RefreshCw, Star } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, PackagePlus, PackageSearch, RefreshCw, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Carrito } from "@/components/pos/Carrito";
 import { CorteCaja } from "@/components/pos/CorteCaja";
 import { Encabezado } from "@/components/pos/Encabezado";
 import { GridProductos } from "@/components/pos/GridProductos";
+import { ModalAltaRapida, type DatosAlta } from "@/components/pos/ModalAltaRapida";
 import { ModalAperturaTurno } from "@/components/pos/ModalAperturaTurno";
 import { ModalCobro } from "@/components/pos/ModalCobro";
 import { ModalMovimiento } from "@/components/pos/ModalMovimiento";
@@ -18,7 +19,7 @@ import { EscanerCamara, type ResultadoLectura } from "@/components/operacion/Esc
 import { useRequiereSesion } from "@/components/session/SessionProvider";
 import { useCarrito } from "@/hooks/useCarrito";
 import { ETIQUETA_MOVIMIENTO } from "@/lib/corte";
-import { abrirTurno, buscarTurnoAbierto, cargarProductosActivos, registrarMovimiento, registrarVenta } from "@/lib/datos";
+import { abrirTurno, altaRapidaProducto, buscarTurnoAbierto, cargarProductosActivos, registrarMovimiento, registrarVenta } from "@/lib/datos";
 import { buscarPorCodigo } from "@/lib/codigos";
 import { formatMXN } from "@/lib/format";
 import { veCifrasDelCorte } from "@/lib/roles";
@@ -30,6 +31,7 @@ function normalizar(texto: string): string {
 }
 
 const FONDO_FIJO_SUGERIDO = 350;
+const ETIQUETA_ALTA = "Dar de alta producto rápido";
 
 async function lanzarConfeti() {
   const confetti = (await import("canvas-confetti")).default;
@@ -48,6 +50,8 @@ export default function CobroPage() {
   const [cobrando, setCobrando] = useState(false);
   const [viendoPedido, setViendoPedido] = useState(false);
   const [escaneando, setEscaneando] = useState(false);
+  // Datos ya conocidos del producto por dar de alta; null con el modal cerrado.
+  const [alta, setAlta] = useState<{ codigo?: string; nombre?: string } | null>(null);
   const [registrandoMovimiento, setRegistrandoMovimiento] = useState(false);
   const [enCorte, setEnCorte] = useState(false);
   // El botón "Corte" de la barra inferior puede pedirlo antes de que se conozca el turno.
@@ -192,10 +196,40 @@ export default function CobroPage() {
         return { ok: false, mensaje: "No se pudo consultar el catálogo. Revisa la conexión." };
       }
     }
-    if (!producto) return { ok: false, mensaje: `Código ${codigo} no encontrado` };
+    if (!producto) {
+      return {
+        ok: false,
+        mensaje: `Código ${codigo} no encontrado`,
+        accion: {
+          etiqueta: ETIQUETA_ALTA,
+          alTocar: () => {
+            setEscaneando(false);
+            setAlta({ codigo });
+          },
+        },
+      };
+    }
     if (!(producto.precio_venta > 0)) return { ok: false, mensaje: `${producto.nombre} no tiene precio. Pide a Dirección que lo asigne.` };
     carrito.agregar(producto);
     return { ok: true, mensaje: `${producto.nombre} agregado · ${formatMXN(producto.precio_venta)}` };
+  };
+
+  /** Desde Vender: lo escrito en el buscador pasa al modal, como código si son puros números. */
+  const abrirAlta = () => {
+    const texto = busqueda.trim();
+    const sinResultados = texto !== "" && visibles.length === 0;
+    setAlta(!sinResultados ? {} : /^\d{6,}$/.test(texto) ? { codigo: texto } : { nombre: texto });
+  };
+
+  const guardarAlta = async (datos: DatosAlta) => {
+    if (!usuario) return;
+    const nuevo = await altaRapidaProducto(usuario, datos);
+    setProductos((actuales) => [...actuales, nuevo].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")));
+    carrito.agregar(nuevo);
+    setAlta(null);
+    setBusqueda("");
+    setAlertaPrecio(null);
+    setAviso(`${nuevo.nombre} dado de alta y agregado · ${formatMXN(nuevo.precio_venta)}`);
   };
 
   const cambiarUsuario = () => {
@@ -275,16 +309,26 @@ export default function CobroPage() {
               </div>
             ) : (
               <>
-                <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-600 dark:text-slate-300">
-                  {termino ? (
-                    `${visibles.length} resultado${visibles.length === 1 ? "" : "s"}`
-                  ) : (
-                    <>
-                      <Star className="size-5 fill-amber-400 text-amber-400" aria-hidden />
-                      Favoritos
-                    </>
-                  )}
-                </h2>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                  <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-600 dark:text-slate-300">
+                    {termino ? (
+                      `${visibles.length} resultado${visibles.length === 1 ? "" : "s"}`
+                    ) : (
+                      <>
+                        <Star className="size-5 fill-amber-400 text-amber-400" aria-hidden />
+                        Favoritos
+                      </>
+                    )}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={abrirAlta}
+                    className="pressable flex min-h-11 items-center gap-2 rounded-xl bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                  >
+                    <PackagePlus className="size-5 shrink-0" aria-hidden />
+                    {ETIQUETA_ALTA}
+                  </button>
+                </div>
                 {visibles.length > 0 ? (
                   <GridProductos productos={visibles} onAgregar={agregarAlCarrito} />
                 ) : (
@@ -318,6 +362,8 @@ export default function CobroPage() {
       <NavInferior />
 
       {escaneando && <EscanerCamara continuo onDetectado={agregarEscaneado} onCerrar={() => setEscaneando(false)} />}
+
+      {alta && <ModalAltaRapida inicial={alta} onCerrar={() => setAlta(null)} onGuardar={guardarAlta} />}
 
       {viendoPedido && (
         <DrawerCarrito

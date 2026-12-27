@@ -25,7 +25,7 @@ export async function rpcSeguro<T = unknown>(nombre: string, args: Record<string
     }
     if (clave) throw new ErrorPos(MENSAJES[clave]);
     if (error.code === "PGRST202") {
-      throw new ErrorPos(`Falta la función ${nombre} en Supabase: ejecuta supabase/seguridad.sql.`);
+      throw new ErrorPos(`Falta instalar ${nombre} en Supabase: ejecuta el script de la carpeta supabase que la crea.`);
     }
     throw error;
   }

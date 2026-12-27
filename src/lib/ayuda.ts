@@ -11,7 +11,7 @@ export const PREGUNTAS_RAPIDAS = [
   {
     pregunta: "No encuentro un producto",
     respuesta:
-      "1. Escribe solo una parte del nombre en el buscador de Vender, por ejemplo “coca”.\n2. Si no sale, escanea el código o escríbelo.\n3. Si dice “Sin precio”, no se puede cobrar: pide a Dirección que le asigne uno.\n4. Si de plano no aparece, avisa a Dirección para que lo den de alta.",
+      "1. Escribe solo una parte del nombre en el buscador de Vender, por ejemplo “coca”.\n2. Si no sale, escanea el código o escríbelo.\n3. Si dice “Sin precio”, no se puede cobrar: pide a Dirección que le asigne uno.\n4. Si de plano no aparece, toca “Dar de alta producto rápido”, pon nombre y precio, y ya lo puedes cobrar.",
   },
   {
     pregunta: "¿Cómo hago el corte?",
@@ -28,6 +28,7 @@ BUSCAR: en Vender, escribir parte del nombre o el código en el buscador. Sin es
 ESCANEAR: botón negro de código de barras junto al buscador. El código va dentro del recuadro, cerca y con buena luz. La cámara sigue abierta para varios productos; para sumar otra pieza igual se retira 2 segundos y se vuelve a mostrar. Si no enfoca, se escribe el código abajo. La primera vez hay que permitir el uso de la cámara.
 TICKET: con + y − se cambia la cantidad y "Vaciar" quita todo. En celular se abre con la barra verde "Ver ticket".
 COBRAR: tocar "Cobrar", elegir Efectivo, Tarjeta o Transferencia. En efectivo se tocan los billetes recibidos (o "Pago exacto") y se ve el cambio. Terminar con "Confirmar venta".
+PRODUCTO NUEVO: si no existe, tocar "Dar de alta producto rápido" (en Vender, o en el aviso "Código no encontrado" del escáner), escribir código (si tiene), nombre y precio de venta, y "Guardar y agregar". Queda en el ticket listo para cobrar. Si dice que ya existe, buscarlo por nombre.
 SIN PRECIO: un producto "Sin precio" no se puede cobrar; Dirección debe asignarle precio.
 CAJA: el botón "Caja" en Vender registra entradas de efectivo, pagos a proveedor y gastos.
 CORTE: tocar "Corte", contar el efectivo, escribir el total, tocar "Cerrar turno" dos veces, imprimir o descargar el comprobante y "Terminar y salir".

@@ -195,3 +195,17 @@ export async function asignarCodigo(usuario: Usuario, productoId: Id, codigo: st
   });
   return r.codigo_nuevo;
 }
+
+/**
+ * Da de alta un producto desde Vender (pos_alta_rapida): activo, costo 0 e inventario en 0. La base
+ * rechaza códigos y nombres repetidos; sin código le pone uno interno provisional.
+ */
+export async function altaRapidaProducto(usuario: Usuario, datos: { codigo: string; nombre: string; precio: number }): Promise<Producto> {
+  const p = await rpcSeguro<Producto>("pos_alta_rapida", {
+    p_token: usuario.token,
+    p_nombre: datos.nombre,
+    p_codigo: datos.codigo || null,
+    p_precio: redondear(datos.precio),
+  });
+  return { ...p, precio_venta: Number(p.precio_venta), costo_actual: Number(p.costo_actual) };
+}

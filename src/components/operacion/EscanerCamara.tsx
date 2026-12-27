@@ -7,6 +7,8 @@ export interface ResultadoLectura {
   ok: boolean;
   /** Se muestra dentro del escáner: verde si ok, ámbar si no. */
   mensaje: string;
+  /** Botón opcional debajo del mensaje, p. ej. para dar de alta un código que no existe. */
+  accion?: { etiqueta: string; alTocar: () => void };
 }
 
 interface EscanerCamaraProps {
@@ -213,13 +215,23 @@ export function EscanerCamara({ onDetectado, onCerrar, continuo = false }: Escan
         )}
         {resultado && (
           <div
-            role="status"
-            className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl px-4 py-3 text-lg font-semibold shadow-xl ${
+            className={`absolute inset-x-3 bottom-3 flex flex-col gap-3 rounded-2xl px-4 py-3 text-lg font-semibold shadow-xl ${
               resultado.ok ? "bg-emerald-600 text-white" : "bg-amber-500 text-amber-950"
             }`}
           >
-            {resultado.ok ? <CheckCircle2 className="size-6 shrink-0" aria-hidden /> : <AlertTriangle className="size-6 shrink-0" aria-hidden />}
-            {resultado.mensaje}
+            <p role="status" className="flex items-center gap-3">
+              {resultado.ok ? <CheckCircle2 className="size-6 shrink-0" aria-hidden /> : <AlertTriangle className="size-6 shrink-0" aria-hidden />}
+              {resultado.mensaje}
+            </p>
+            {resultado.accion && (
+              <button
+                type="button"
+                onClick={resultado.accion.alTocar}
+                className="touch-target pressable rounded-xl bg-slate-950 px-4 text-base text-white"
+              >
+                {resultado.accion.etiqueta}
+              </button>
+            )}
           </div>
         )}
       </div>
