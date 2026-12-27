@@ -4,6 +4,7 @@ import { Calculator, LogOut, Menu, ScanBarcode, ShoppingCart, X } from "lucide-r
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BotonAyudaIA } from "@/components/BotonAyudaIA";
 import { esActiva, EVENTO_ABRIR_CORTE, PARAMETRO_CORTE, seccionesPara } from "@/components/nav/secciones";
 import { useSession } from "@/components/session/SessionProvider";
 
@@ -88,6 +89,8 @@ export function NavInferior() {
           Más
         </button>
       </nav>
+
+      <BotonAyudaIA variante="flotante" />
 
       {masAbierto && (
         <div className="fixed inset-0 z-50 flex flex-col justify-end bg-slate-950/60 md:hidden" onClick={() => setMasAbierto(false)}>
