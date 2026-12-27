@@ -1,6 +1,7 @@
 import { getSupabase } from "@/lib/supabase/client";
 import { rpcSeguro } from "@/lib/supabase/rpc";
 import type { Arqueo, CifrasTurno } from "@/lib/corte";
+import { importeDe } from "@/lib/cantidades";
 import { redondear } from "@/lib/format";
 import type { Id, ItemCarrito, MetodoPago, Producto, TipoMovimiento, Turno, Usuario } from "@/types/pos";
 
@@ -69,15 +70,18 @@ interface NuevaVenta {
  * Usuario y tienda los pone la base a partir del token.
  */
 export async function registrarVenta({ usuario, turnoId, items, total, metodo, pagaCon }: NuevaVenta): Promise<void> {
-  const partidas = items.map(({ producto, cantidad }) => ({
-    producto_id: producto.id,
-    cantidad,
-    precio_unitario: producto.precio_venta,
-    costo_unitario_historico: producto.costo_actual ?? 0,
-    subtotal: redondear(producto.precio_venta * cantidad),
+  const partidas = items.map((item) => ({
+    producto_id: item.producto.id,
+    cantidad: item.cantidad,
+    precio_unitario: item.producto.precio_venta,
+    costo_unitario_historico: item.producto.costo_actual ?? 0,
+    subtotal: importeDe(item),
   }));
 
-  await rpcSeguro("pos_registrar_venta", {
+  // Con fracciones se usa una función que solo existe si la base ya acepta decimales
+  // (supabase/venta_granel.sql): sin ella el cobro falla en vez de guardar una cantidad redondeada.
+  const conFracciones = items.some((i) => !Number.isInteger(i.cantidad));
+  await rpcSeguro(conFracciones ? "pos_registrar_venta_granel" : "pos_registrar_venta", {
     p_token: usuario.token,
     p_turno_id: turnoId,
     p_total: total,

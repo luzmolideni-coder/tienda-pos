@@ -26,6 +26,7 @@ ENTRAR: escribir el PIN y tocar el botón verde. Para salir: "Cambiar usuario" (
 ABRIR TURNO: si no hay turno abierto, al entrar a Vender aparece "Apertura de turno". Se revisa el fondo de caja (normalmente $350) y se toca "Abrir turno". Sin turno no se puede cobrar.
 BUSCAR: en Vender, escribir parte del nombre o el código en el buscador. Sin escribir nada solo se ven los favoritos.
 ESCANEAR: botón negro de código de barras junto al buscador. El código va dentro del recuadro, cerca y con buena luz. La cámara sigue abierta para varios productos; para sumar otra pieza igual se retira 2 segundos y se vuelve a mostrar. Si no enfoca, se escribe el código abajo. La primera vez hay que permitir el uso de la cámara.
+A GRANEL: al tocar un producto con "granel" en el nombre, o el número entre − y + de cualquier producto del ticket, se elige "Por peso o piezas" (gramos, kilos o piezas) o "Por monto ($)", por ejemplo $20, y la app calcula el peso. El precio del producto debe ser por kilo.
 TICKET: con + y − se cambia la cantidad y "Vaciar" quita todo. En celular se abre con la barra verde "Ver ticket".
 COBRAR: tocar "Cobrar", elegir Efectivo, Tarjeta o Transferencia. En efectivo se tocan los billetes recibidos (o "Pago exacto") y se ve el cambio. Terminar con "Confirmar venta".
 PRODUCTO NUEVO: si no existe, tocar "Dar de alta producto rápido" (en Vender, o en el aviso "Código no encontrado" del escáner), escribir código (si tiene), nombre y precio de venta, y "Guardar y agregar". Queda en el ticket listo para cobrar. Si dice que ya existe, buscarlo por nombre.

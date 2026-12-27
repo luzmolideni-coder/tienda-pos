@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { SelectorMetodo } from "@/components/pos/SelectorMetodo";
 import { useSession } from "@/components/session/SessionProvider";
 import { cambiarMetodoPago, cargarVentasTurno, type CambioMetodo, type VentaTurno } from "@/lib/datos";
+import { describirPartida, formatCantidad } from "@/lib/cantidades";
 import { formatMXN, hora } from "@/lib/format";
 import { etiquetaMetodo, METODOS } from "@/lib/metodos";
 import type { MetodoPago, Turno } from "@/types/pos";
@@ -20,7 +21,7 @@ const COLOR_METODO: Record<string, string> = {
 };
 
 const folio = (v: VentaTurno) => `#${v.id.slice(0, 6).toUpperCase()}`;
-const resumen = (v: VentaTurno) => v.productos.map((p) => `${p.cantidad} × ${p.nombre}`).join(", ") || "Sin detalle";
+const resumen = (v: VentaTurno) => v.productos.map((p) => describirPartida(p.cantidad, p.nombre)).join(", ") || "Sin detalle";
 const textoCambio = (c: CambioMetodo) => `Cambiado de ${etiquetaMetodo(c.de)} a ${etiquetaMetodo(c.a)} · ${hora.format(new Date(c.hora))}`;
 
 function PastillaMetodo({ metodo }: { metodo: string }) {
@@ -218,7 +219,7 @@ function ModalVenta({ venta, onCerrar, onGuardar }: ModalVentaProps) {
         <ul className="rounded-2xl bg-slate-50 px-4 py-2 dark:bg-slate-800">
           {venta.productos.map((p, i) => (
             <li key={i} className="flex gap-3 py-1">
-              <span className="w-8 shrink-0 text-right font-semibold tabular-nums">{p.cantidad}</span>
+              <span className="min-w-8 shrink-0 text-right font-semibold tabular-nums">{formatCantidad(p.cantidad)}</span>
               <span className="min-w-0 flex-1">
                 {p.nombre}
                 {p.ajuste && (
@@ -229,7 +230,7 @@ function ModalVenta({ venta, onCerrar, onGuardar }: ModalVentaProps) {
                   </span>
                 )}
               </span>
-              {p.precio !== undefined && <span className="shrink-0 tabular-nums text-slate-500">{formatMXN(p.precio)}</span>}
+              {p.precio !== undefined && <span className="shrink-0 tabular-nums text-slate-500">{formatMXN(p.precio)}{!Number.isInteger(p.cantidad) && " /kg"}</span>}
             </li>
           ))}
         </ul>

@@ -37,7 +37,13 @@ export interface ItemCarrito {
   producto: Producto;
   /** Precio real del catálogo, solo si en este ticket se cobra otro pendiente de aprobar en Dirección. */
   precioCatalogo?: number;
+  /** Piezas, o kilos con hasta 3 decimales si es a granel. */
   cantidad: number;
+  /**
+   * Monto exacto pedido por el cliente ("$20 de jamón"). Manda sobre cantidad × precio, que por
+   * redondear a gramos puede quedar un centavo arriba o abajo.
+   */
+  importe?: number;
 }
 
 export interface Turno {

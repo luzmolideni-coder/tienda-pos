@@ -9,6 +9,7 @@ import { Encabezado } from "@/components/pos/Encabezado";
 import { GridProductos } from "@/components/pos/GridProductos";
 import { ModalAltaRapida, type DatosAlta } from "@/components/pos/ModalAltaRapida";
 import { ModalAperturaTurno } from "@/components/pos/ModalAperturaTurno";
+import { ModalCantidad } from "@/components/pos/ModalCantidad";
 import { ModalCobro } from "@/components/pos/ModalCobro";
 import { ModalMovimiento } from "@/components/pos/ModalMovimiento";
 import { ModalPrecio } from "@/components/pos/ModalPrecio";
@@ -21,6 +22,7 @@ import { useRequiereSesion } from "@/components/session/SessionProvider";
 import { useCarrito } from "@/hooks/useCarrito";
 import { ETIQUETA_MOVIMIENTO } from "@/lib/corte";
 import { abrirTurno, altaRapidaProducto, buscarTurnoAbierto, cargarProductosActivos, registrarMovimiento, registrarVenta } from "@/lib/datos";
+import { esGranel } from "@/lib/cantidades";
 import { buscarPorCodigo } from "@/lib/codigos";
 import { formatMXN } from "@/lib/format";
 import { veCifrasDelCorte } from "@/lib/roles";
@@ -53,6 +55,8 @@ export default function CobroPage() {
   const [escaneando, setEscaneando] = useState(false);
   // Datos ya conocidos del producto por dar de alta; null con el modal cerrado.
   const [alta, setAlta] = useState<{ codigo?: string; nombre?: string } | null>(null);
+  // Producto al que se le está escribiendo cuánto lleva (a granel, o al tocar la cantidad).
+  const [eligiendoCantidad, setEligiendoCantidad] = useState<Producto | null>(null);
   const [cambiandoPrecio, setCambiandoPrecio] = useState<Producto | null>(null);
   const [registrandoMovimiento, setRegistrandoMovimiento] = useState(false);
   const [enCorte, setEnCorte] = useState(false);
@@ -160,7 +164,8 @@ export default function CobroPage() {
       return false;
     }
     setAlertaPrecio(null);
-    carrito.agregar(producto);
+    if (esGranel(producto)) setEligiendoCantidad(producto);
+    else carrito.agregar(producto);
     return true;
   };
 
@@ -212,6 +217,11 @@ export default function CobroPage() {
       };
     }
     if (!(producto.precio_venta > 0)) return { ok: false, mensaje: `${producto.nombre} no tiene precio. Pide a Dirección que lo asigne.` };
+    if (esGranel(producto)) {
+      setEscaneando(false);
+      setEligiendoCantidad(producto);
+      return { ok: true, mensaje: producto.nombre };
+    }
     carrito.agregar(producto);
     return { ok: true, mensaje: `${producto.nombre} agregado · ${formatMXN(producto.precio_venta)}` };
   };
@@ -227,11 +237,10 @@ export default function CobroPage() {
     if (!usuario) return;
     const nuevo = await altaRapidaProducto(usuario, datos);
     setProductos((actuales) => [...actuales, nuevo].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")));
-    carrito.agregar(nuevo);
+    const granel = agregarAlCarrito(nuevo) && esGranel(nuevo);
     setAlta(null);
     setBusqueda("");
-    setAlertaPrecio(null);
-    setAviso(`${nuevo.nombre} dado de alta y agregado · ${formatMXN(nuevo.precio_venta)}`);
+    setAviso(`${nuevo.nombre} dado de alta${granel ? "" : " y agregado"} · ${formatMXN(nuevo.precio_venta)}`);
   };
 
   const cambiarUsuario = () => {
@@ -266,6 +275,8 @@ export default function CobroPage() {
     carrito.vaciar();
     cambiarUsuario();
   };
+
+  const enTicket = eligiendoCantidad ? carrito.items.find((i) => i.producto.id === eligiendoCantidad.id) : undefined;
 
   if (!listo || !usuario) {
     return (
@@ -354,6 +365,7 @@ export default function CobroPage() {
             total={carrito.total}
             piezas={carrito.piezas}
             onCambiarCantidad={carrito.cambiarCantidad}
+            onEditarCantidad={(i) => setEligiendoCantidad(i.producto)}
             onReportarPrecio={setCambiandoPrecio}
             onVaciar={carrito.vaciar}
             onCobrar={() => setCobrando(true)}
@@ -374,6 +386,7 @@ export default function CobroPage() {
           total={carrito.total}
           piezas={carrito.piezas}
           onCambiarCantidad={carrito.cambiarCantidad}
+          onEditarCantidad={(i) => setEligiendoCantidad(i.producto)}
           onReportarPrecio={setCambiandoPrecio}
           onVaciar={() => {
             carrito.vaciar();
@@ -384,6 +397,19 @@ export default function CobroPage() {
             setCobrando(true);
           }}
           onCerrar={() => setViendoPedido(false)}
+        />
+      )}
+
+      {eligiendoCantidad && (
+        <ModalCantidad
+          // Con el precio del ticket, que puede ser temporal.
+          producto={enTicket?.producto ?? eligiendoCantidad}
+          actual={enTicket}
+          onCerrar={() => setEligiendoCantidad(null)}
+          onConfirmar={(cantidad, importe) => {
+            carrito.fijarCantidad(eligiendoCantidad, cantidad, importe);
+            setEligiendoCantidad(null);
+          }}
         />
       )}
 

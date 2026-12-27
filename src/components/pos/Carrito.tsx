@@ -1,7 +1,8 @@
 "use client";
 
-import { Minus, Plus, ShoppingBasket, Tag, Trash2 } from "lucide-react";
-import { formatMXN, redondear } from "@/lib/format";
+import { Minus, Plus, ShoppingBasket, Trash2 } from "lucide-react";
+import { formatCantidad, importeDe } from "@/lib/cantidades";
+import { formatMXN } from "@/lib/format";
 import type { ItemCarrito, Producto } from "@/types/pos";
 
 interface CarritoProps {
@@ -9,6 +10,8 @@ interface CarritoProps {
   total: number;
   piezas: number;
   onCambiarCantidad: (productoId: Producto["id"], delta: number) => void;
+  /** Tocar el número: escribir piezas, peso o monto. */
+  onEditarCantidad: (item: ItemCarrito) => void;
   onVaciar: () => void;
   /** Recibe el producto con su precio de catálogo, aunque en el ticket se cobre otro. */
   onReportarPrecio: (producto: Producto) => void;
@@ -23,7 +26,7 @@ const PANEL_LATERAL =
 const botonCantidad =
   "pressable grid size-12 place-items-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200";
 
-export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onReportarPrecio, onCobrar, className = PANEL_LATERAL }: CarritoProps) {
+export function Carrito({ items, total, piezas, onCambiarCantidad, onEditarCantidad, onVaciar, onReportarPrecio, onCobrar, className = PANEL_LATERAL }: CarritoProps) {
   return (
     <aside className={className}>
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 md:px-6 dark:border-slate-800">
@@ -48,7 +51,9 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onR
         </div>
       ) : (
         <ul className="flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-800">
-          {items.map(({ producto, cantidad, precioCatalogo }) => (
+          {items.map((item) => {
+            const { producto, cantidad, precioCatalogo } = item;
+            return (
             <li key={producto.id} className="flex flex-wrap items-center gap-2 px-4 py-3 md:gap-3 md:px-6">
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 font-medium leading-snug">{producto.nombre}</p>
@@ -56,22 +61,30 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onR
                   type="button"
                   aria-label={`Cambiar precio de ${producto.nombre}`}
                   onClick={() => onReportarPrecio({ ...producto, precio_venta: precioCatalogo ?? producto.precio_venta })}
-                  className="pressable -ml-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm tabular-nums text-slate-500 underline decoration-dotted underline-offset-4"
+                  className="pressable -ml-2 flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-sm tabular-nums text-slate-500 underline decoration-dotted underline-offset-4"
                 >
-                  <Tag className="size-4 shrink-0" aria-hidden />
-                  {formatMXN(producto.precio_venta)} c/u
+                  {formatMXN(producto.precio_venta)} {Number.isInteger(cantidad) ? "c/u" : "/kg"}
                 </button>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 md:gap-2">
                 <button
                   type="button"
                   aria-label={`Quitar uno de ${producto.nombre}`}
                   onClick={() => onCambiarCantidad(producto.id, -1)}
                   className={botonCantidad}
                 >
-                  {cantidad === 1 ? <Trash2 className="size-5" aria-hidden /> : <Minus className="size-5" aria-hidden />}
+                  {cantidad <= 1 ? <Trash2 className="size-5" aria-hidden /> : <Minus className="size-5" aria-hidden />}
                 </button>
-                <span className="w-8 text-center text-lg font-semibold tabular-nums">{cantidad}</span>
+                <button
+                  type="button"
+                  aria-label={`Cambiar cantidad de ${producto.nombre}: ${formatCantidad(cantidad)}`}
+                  onClick={() => onEditarCantidad(item)}
+                  className={`pressable min-h-12 min-w-9 whitespace-nowrap rounded-lg text-center font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
+                    Number.isInteger(cantidad) ? "text-lg" : "text-sm"
+                  }`}
+                >
+                  {formatCantidad(cantidad)}
+                </button>
                 <button
                   type="button"
                   aria-label={`Agregar uno de ${producto.nombre}`}
@@ -82,7 +95,7 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onR
                 </button>
               </div>
               <p className="w-20 text-right font-semibold tabular-nums md:w-24">
-                {formatMXN(redondear(producto.precio_venta * cantidad))}
+                {formatMXN(importeDe(item))}
               </p>
               {precioCatalogo !== undefined && (
                 <p className="basis-full">
@@ -92,7 +105,8 @@ export function Carrito({ items, total, piezas, onCambiarCantidad, onVaciar, onR
                 </p>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

@@ -1,8 +1,18 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { importeDe, redondearCantidad } from "@/lib/cantidades";
 import { redondear } from "@/lib/format";
 import type { ItemCarrito, Producto } from "@/types/pos";
+
+/** Suma o resta unidades enteras; si el renglón tenía un monto exacto, lo ajusta igual. */
+function sumar(i: ItemCarrito, delta: number): ItemCarrito {
+  return {
+    ...i,
+    cantidad: redondearCantidad(i.cantidad + delta),
+    importe: i.importe === undefined ? undefined : redondear(i.importe + delta * i.producto.precio_venta),
+  };
+}
 
 export function useCarrito() {
   const [items, setItems] = useState<ItemCarrito[]>([]);
@@ -11,7 +21,7 @@ export function useCarrito() {
     setItems((actual) => {
       const existente = actual.find((i) => i.producto.id === producto.id);
       if (existente) {
-        return actual.map((i) => (i === existente ? { ...i, cantidad: i.cantidad + 1 } : i));
+        return actual.map((i) => (i === existente ? sumar(i, 1) : i));
       }
       return [...actual, { producto, cantidad: 1 }];
     });
@@ -21,8 +31,17 @@ export function useCarrito() {
   const cambiarCantidad = useCallback((productoId: Producto["id"], delta: number) => {
     setItems((actual) =>
       actual
-        .map((i) => (i.producto.id === productoId ? { ...i, cantidad: i.cantidad + delta } : i))
+        .map((i) => (i.producto.id === productoId ? sumar(i, delta) : i))
         .filter((i) => i.cantidad > 0),
+    );
+  }, []);
+
+  /** Deja el producto con esa cantidad exacta (lo agrega si no está). importe: venta por monto. */
+  const fijarCantidad = useCallback((producto: Producto, cantidad: number, importe?: number) => {
+    setItems((actual) =>
+      actual.some((i) => i.producto.id === producto.id)
+        ? actual.map((i) => (i.producto.id === producto.id ? { ...i, cantidad, importe } : i))
+        : [...actual, { producto, cantidad, importe }],
     );
   }, []);
 
@@ -41,6 +60,8 @@ export function useCarrito() {
           ? {
               ...i,
               producto: { ...i.producto, precio_venta: precio },
+              // Si pidió un monto, se le sigue cobrando ese monto y cambia el peso.
+              cantidad: i.importe === undefined ? i.cantidad : redondearCantidad(i.importe / precio) || i.cantidad,
               precioCatalogo: temporal ? (i.precioCatalogo ?? i.producto.precio_venta) : undefined,
             }
           : i,
@@ -51,10 +72,11 @@ export function useCarrito() {
   const vaciar = useCallback(() => setItems([]), []);
 
   const total = useMemo(
-    () => redondear(items.reduce((suma, i) => suma + i.producto.precio_venta * i.cantidad, 0)),
+    () => redondear(items.reduce((suma, i) => suma + importeDe(i), 0)),
     [items],
   );
-  const piezas = useMemo(() => items.reduce((suma, i) => suma + i.cantidad, 0), [items]);
+  // Un renglón a granel cuenta como 1.
+  const piezas = useMemo(() => items.reduce((suma, i) => suma + (Number.isInteger(i.cantidad) ? i.cantidad : 1), 0), [items]);
 
-  return { items, agregar, cambiarCantidad, quitar, actualizarPrecio, vaciar, total, piezas };
+  return { items, agregar, cambiarCantidad, fijarCantidad, quitar, actualizarPrecio, vaciar, total, piezas };
 }
